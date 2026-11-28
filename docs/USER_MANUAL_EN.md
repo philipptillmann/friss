@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.47.1 · Updated 28 November 2026**
+**For version 1.48.0 · Updated 28 November 2026**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -40,13 +40,15 @@ Friss is a self-hosted food and drink diary. Your server stores entries, origina
 
 24. [Recover a text-only OCR result](#24-recover-a-text-only-ocr-result)
 
+25. [Browse and search the complete diary](#25-browse-and-search-the-complete-diary)
+
 ## 1. Getting started
 
 Open your server's Friss address, for example `http://spiesserver:8001/`, and sign in with the configured password. Use the actual hostname/IP and port of your installation. The server must be reachable from your device; away from home, connect your VPN first. Friss does not support offline capture.
 
 On iPhone, open the site in Safari, choose **Share → Add to Home Screen**, and launch it from the new icon. Safari and the installed web app may have separate login sessions. Sessions last up to 30 days; signing out or changing the server password ends the applicable sessions. Apple Passwords can help fill the login form.
 
-Choose English or German at the top. The navigation contains **Home, Meals, Drinks, Recipes, Favorites, Manual, Statistics, Export, Settings**, plus **Meal planner, Fridge, Shopping list and Inbox**. Labels below refer to the English interface; button wording may vary slightly with language.
+Choose English or German at the top. The navigation contains **Home, Meals, Journal, Drinks, Recipes, Favorites, Manual, Statistics, Export, Settings**, plus **Meal planner, Fridge, Shopping list and Inbox**. Labels below refer to the English interface; button wording may vary slightly with language.
 
 For a first test, set your goals in Settings, search for a food under Meals, enter its amount and save. Check Home and Statistics before setting up Health export or automation.
 
@@ -383,3 +385,11 @@ Photograph/upload a label in Manual. Barcode/name remain; review OCR and save. F
 If OCR returns text but no nutrients, read the specific reason and confirm the actual reference amount. The recognized-text section opens automatically. Compare/correct its editable text against the package, then press **Reprocess text**; no new photo is needed. Explicit kcal now wins over a separate kJ line.
 
 Missing units, unclear decimals and < / > values are not guessed. Name/barcodes remain; review the filled fields before saving. [Detailed recovery guide and API](OCR_RETRY.md).
+
+## 25. Browse and search the complete diary
+
+Open **Journal** in the navigation to see logged meals and drinks from every date, newest first. Search saved food names in either language, descriptions, notes, original AI messages or barcodes. Matching ignores case and accents; multiple words must all occur. Blank search shows the entire diary. **Previous / Next** browse 50 results at a time; the count covers all matching entries, including older records beyond the daily list’s 1,000-entry limit.
+
+Each row shows date/time in your browser’s timezone, source tag, amount, available calories and processing/Health status. Click the name to open the existing detail screen and edit, copy or delete using its normal controls. **Back to journal** preserves your search and page; results refresh when you return. Use **Refresh** after changes made in another browser. Recipe-definition ingredients remain on their recipe pages; logged recipe portions appear in the journal. Unfinished inbox captures appear after conversion into diary entries.
+
+The search uses the local Friss dataset, so it works without internet when Friss is hosted on your laptop. It does not search the external food databases or change your nutritional totals. [Guide and API](JOURNAL.md).

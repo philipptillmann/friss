@@ -1,11 +1,11 @@
-# Friss · Version 1.47.1
+# Friss · Version 1.48.0
 
 Self-hosted food and drink tracking for Debian/Docker, web browsers and iPhone Shortcuts. Includes BLS/Open Food Facts search, recipes, manual foods, statistics, JSON imports, backups and Apple Health export preparation.
 
 ## User manuals / Benutzerhandbücher
 
-- **[English user manual — current version 1.47.1](docs/USER_MANUAL_EN.md)**
-- **[Deutsches Benutzerhandbuch — aktuelle Version 1.47.1](docs/USER_MANUAL_DE.md)**
+- **[English user manual — current version 1.48.0](docs/USER_MANUAL_EN.md)**
+- **[Deutsches Benutzerhandbuch — aktuelle Version 1.48.0](docs/USER_MANUAL_DE.md)**
 
 The manuals describe current workflows. The sections below also preserve historical release notes and API setup examples; use the manuals when older instructions differ.
 Die Handbücher beschreiben die aktuellen Abläufe. Die folgenden Abschnitte enthalten auch historische Versionshinweise und API-Beispiele; bei abweichenden älteren Angaben gelten die Handbücher.
@@ -534,3 +534,7 @@ Link barcodes to your own foods: normal capture checks these before OFF. Photogr
 ### OCR text recovery (v1.47.1)
 
 If OCR reads text but imports no nutrients, Friss explains the reason. Confirm the reference, correct the recognized text and reprocess without a new photo. Separate kcal/kJ lines now prefer explicit kcal. [English/German recovery guide and API](docs/OCR_RETRY.md).
+
+### Search the complete diary (v1.48.0)
+
+Open **Journal / Tagebuch** to browse logged meals and drinks across all dates. Search saved food names, descriptions, notes, original AI messages or barcodes. Results are newest first with dates, source tags and links to entry details, 50 per page without the daily list’s 1,000-entry cap. Recipe-definition ingredients stay in recipes. Search uses the local dataset and works on a locally hosted offline installation. [Guide and API](docs/JOURNAL.md).

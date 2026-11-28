@@ -54,3 +54,7 @@
 .entryNameLink{display:block;text-decoration:none;color:inherit}.entryNameLink:hover strong{text-decoration:underline}.offNutritionWarning{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;min-width:25px;padding:0;margin:0 0 0 6px;border:1px solid #b13b30;border-radius:50%;color:#b13b30;background:#fff0ec;font-size:18px;font-weight:800;vertical-align:middle;cursor:pointer}.offNutritionWarning:focus-visible{outline:3px solid #b13b30;outline-offset:2px}.offNutritionWarning:disabled{opacity:.5}#detailRefreshOff{margin-top:12px}
 
 #labelTextEdit{width:100%;min-height:220px;font:14px/1.5 ui-monospace,monospace;resize:vertical}#labelReparse{margin-top:8px}
+
+.journalSearchRow{display:flex;gap:10px;align-items:center}.journalSearchRow input{flex:1;min-width:0}.journalSearchRow button{flex:none}.journalPaging{display:flex;justify-content:space-between;gap:12px;margin-top:20px}.journalEntry{align-items:flex-start}.journalEntryBody{min-width:0;overflow-wrap:anywhere}.journalEntry>.badge{flex:none}.journalBadges{display:flex;align-items:center;gap:6px;margin-top:6px}.journalEntry .entryNameLink{display:inline-block;font-weight:700}.journalEntry p{line-height:1.5}@media(max-width:480px){.journalSearchRow{flex-wrap:wrap}.journalSearchRow input{flex-basis:100%}.journalEntry{gap:8px}.journalEntry>.badge{max-width:110px;text-align:center}}
+
+#page-journal .sectionTitle{flex-wrap:wrap;gap:12px}#page-journal .sectionTitle h2{margin:0;flex:1 1 220px}#journalRefresh{flex:none}

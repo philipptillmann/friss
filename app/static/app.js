@@ -122,12 +122,13 @@ $('destination').parentElement.querySelector('label[for="destination"]').hidden=
 function updatePageLabels(){ for(const [value,normal,nested] of [['recipe','eatRecipe','nestedFood'],['drink_recipe','drinkIntake','nestedDrink']])$('kind').querySelector('option[value="'+value+'"]').textContent=t(recipePage()?nested:normal); $('formTitle').textContent=editing?t('resolve'):recipePage()?t('ingredients'):t('add');$('listTitle').textContent=recipePage()?t('ingredients'):t('entries'); }
 function showPage(page){
  const detailId=page.startsWith('entry/')?page.slice(6):null;if(detailId)page='entry';
- if(!['home','meals','recipes','alcohol','settings','statistics','health','entry','favorites','manual','planner','inventory','shopping','inbox'].includes(page))page='home';
+ if(!['home','meals','recipes','alcohol','settings','statistics','health','entry','favorites','manual','planner','inventory','shopping','inbox','journal'].includes(page))page='home';
  if(page!==currentPage&&attempt){message(t('retry'),true);return;}
  if(page!==currentPage&&editing)reset();
+ if(page==='entry'&&currentPage!=='entry')window.entryReturnPage=currentPage==='journal'?'journal':null;
  currentPage=page;
- for(const name of ['home','meals','recipes','alcohol','settings','statistics','health','entry','favorites','manual','planner','inventory','shopping','inbox']){const section=$('page-'+name);if(section)section.hidden=name!==page;}
- document.querySelectorAll('[data-page]').forEach(b=>{b.setAttribute('aria-current',(b.dataset.page===page||(page==='entry'&&b.dataset.page==='meals'))?'page':'false');});
+ for(const name of ['home','meals','recipes','alcohol','settings','statistics','health','entry','favorites','manual','planner','inventory','shopping','inbox','journal']){const section=$('page-'+name);if(section)section.hidden=name!==page;}
+ document.querySelectorAll('[data-page]').forEach(b=>{b.setAttribute('aria-current',(b.dataset.page===page||(page==='entry'&&b.dataset.page===(window.entryReturnPage==='journal'?'journal':'meals')))?'page':'false');});
  if(page==='recipes'||page==='alcohol'){if(activeRecipe&&(recipeRows.find(r=>r.id===activeRecipe)?.category||'food')!==recipeCategory()){activeRecipe='';$('recipeForm').reset();$('recipeName').value='';$('recipeVolume').value='';$('recipeABV').value='';}$(page==='alcohol'?'drinkRecipeEditorHost':'foodRecipeEditorHost').append($('recipeEditor'),$('recipeCaptureHost'));renderRecipes();}
  const host=recipePage()?$('recipeCaptureHost'):$('mealCaptureHost');host.append($('entryPanel'),$('entriesPanel'));
  $('destination').value=recipePage()?activeRecipe:'';

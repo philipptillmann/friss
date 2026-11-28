@@ -24,7 +24,7 @@ function renderEntryDetails(setTime=false){
  detailMetadata('entryQuantity',e.quantity?formatHome(e.quantity.value)+' '+t(e.quantity.unit==='portion'?'portions':e.quantity.unit==='fraction'?'fraction':e.quantity.unit):'—');
  if(!e.recipe_id)detailMetadata('healthState',t(e.health_status));
  const category=recipeRows.find(r=>r.id===e.recipe_id)?.category;
- $('detailBack').href=e.recipe_id?(category==='drink'?'#alcohol':'#recipes'):'#meals';$('detailBack').textContent=t(e.recipe_id?(category==='drink'?'backDrink':'backRecipe'):'backMeals');
+ $('detailBack').href=e.recipe_id?(category==='drink'?'#alcohol':'#recipes'):window.entryReturnPage==='journal'?'#journal':'#meals';$('detailBack').textContent=t(e.recipe_id?(category==='drink'?'backDrink':'backRecipe'):window.entryReturnPage==='journal'?'journalBack':'backMeals');
  $('detailBack').removeAttribute('data-i');
  $('detailNutrientsTitle').textContent=t(e.recipe_id?'ingredientNutrients':'entryNutrients');
  if(e.import_context?.original_message)detailMetadata('detailOriginalMessage',e.import_context.original_message);
@@ -63,7 +63,7 @@ async function loadEntryDetails(id){
  detailedEntry=entry;if(entry.recipe_id)activeRecipe=entry.recipe_id;$('detailCopyForm').hidden=!!entry.recipe_id;$('detailCopyTime').disabled=false;$('detailCopySave').disabled=false;const now=new Date();$('detailCopyTime').value=localDate(now)+'T'+String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');$('detailTimeForm').hidden=false;renderEntryDetails(true);$('detailTimeSave').disabled=false;$('detailDelete').disabled=false;
  }catch(e){if(generation===detailGeneration){$('detailName').textContent=t('entryDetailsError');message(e.message,true);}}
 }
-$('detailResolve').onclick=()=>{if(!detailedEntry)return;const e=detailedEntry,back=$('detailBack').getAttribute('href').slice(1);location.hash=back;showPage(back);resumeEntry(e);};
+$('detailResolve').onclick=()=>{if(!detailedEntry)return;const e=detailedEntry,back=$('detailBack').getAttribute('href')==='#journal'?'meals':$('detailBack').getAttribute('href').slice(1);location.hash=back;showPage(back);resumeEntry(e);};
 $('detailAmountForm').onsubmit=async event=>{
  event.preventDefault();if(!detailedEntry)return;
  const id=detailedEntry.id,button=$('detailAmountSave');button.disabled=true;

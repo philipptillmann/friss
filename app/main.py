@@ -82,7 +82,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.47.1', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.48.0', lifespan=lifespan)
 
 BLS_UNITS = bls_units.UNITS
 OFF_MAP = nutrient_policy.OFF_MAP
@@ -906,3 +906,6 @@ nested_recipes.install(app,db,auth,RecipeIntake,load_recipe,recipe_details,recip
 
 from . import off_refresh
 off_refresh.install(app,db,auth,load_entry,process,lambda:DATA)
+
+from . import journal
+journal.install(app,db,auth,normalize)

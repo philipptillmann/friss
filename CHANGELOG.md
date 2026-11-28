@@ -1,3 +1,9 @@
+## 1.48.0 — Search the complete diary
+
+- Add Journal / Tagebuch navigation to browse and search entries across all dates, newest first, with source tags, timestamps, quantity, calories and Health/processing status.
+- Paginate the whole local diary through authenticated `GET /journal/entries`; search names, descriptions, notes, original AI messages and barcodes, including entries beyond the daily list’s 1,000-row limit. Recipe-definition ingredients are excluded.
+- Keep search/page when returning from entry details; reflect edits and deletions. German/English labels, safe text rendering, stale-response/logout handling and documentation included. No database migration or online service is required.
+
 ## 1.47.1 — Recover text-only OCR results
 
 - #95: Explain why recognized label text could not produce nutrients, including missing reference amounts, conflicting columns, unreadable units and bound values.

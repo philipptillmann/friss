@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.47.1 · Stand: 28. November 2026**
+**Für Version 1.48.0 · Stand: 28. November 2026**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -40,13 +40,15 @@ Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server 
 
 24. [OCR-Text ohne Nährwerte nachbearbeiten](#24-ocr-text-ohne-nährwerte-nachbearbeiten)
 
+25. [Gesamtes Tagebuch durchsuchen](#25-gesamtes-tagebuch-durchsuchen)
+
 ## 1. Erste Schritte
 
 Öffne die Friss-Adresse deines Servers, beispielsweise `http://spiesserver:8001/`, und melde dich mit dem eingerichteten Passwort an. Verwende den tatsächlichen Hostnamen beziehungsweise die IP und den Port deiner Installation. Dein Gerät muss den Server erreichen können; unterwegs zuerst das VPN verbinden. Eine Offline-Erfassung ist nicht implementiert.
 
 Auf dem iPhone öffnest du die Seite in Safari und wählst **Teilen → Zum Home-Bildschirm hinzufügen**. Starte Friss anschließend über das neue Icon. Safari und die installierte Web-App können getrennte Anmeldesitzungen haben. Eine Sitzung bleibt bis zu 30 Tage bestehen; Abmelden beziehungsweise eine Passwortänderung beendet die betreffenden Sitzungen. Apple Passwörter kann die Anmeldung ausfüllen.
 
-Oben kannst du Deutsch oder Englisch wählen. Das Menü enthält **Home, Mahlzeiten, Getränke, Rezepte, Favoriten, Manuell, Statistik, Export, Einstellungen**, ergänzt um **Essensplanung, Vorrat, Einkaufsliste und Posteingang**. Die folgenden Bezeichnungen beziehen sich auf die deutsche Oberfläche.
+Oben kannst du Deutsch oder Englisch wählen. Das Menü enthält **Home, Mahlzeiten, Tagebuch, Getränke, Rezepte, Favoriten, Manuell, Statistik, Export, Einstellungen**, ergänzt um **Essensplanung, Vorrat, Einkaufsliste und Posteingang**. Die folgenden Bezeichnungen beziehen sich auf die deutsche Oberfläche.
 
 Für einen ersten Test: Ziele in den Einstellungen setzen, unter Mahlzeiten ein Lebensmittel suchen, Menge eingeben und speichern. Danach Home und Statistik prüfen, bevor du Health oder automatisierte Importe einrichtest.
 
@@ -383,3 +385,11 @@ Etikett unter Manuell fotografieren/hochladen, OCR prüfen und speichern. Barcod
 Wenn OCR nur Text liefert, Ursache lesen und tatsächliche Bezugsmenge bestätigen. **Erkannter Text** öffnet sich automatisch. Bearbeitbaren Text mit dem Etikett vergleichen/korrigieren und **Text erneut auswerten** wählen; kein neues Foto nötig. Ausdrückliche kcal haben Vorrang vor einer separaten kJ-Zeile.
 
 Fehlende Einheiten, unklare Dezimalstellen und < / > Angaben werden nicht geraten. Name/Barcodes bleiben erhalten; gefüllte Werte vor dem Speichern prüfen. [Ausführliche Anleitung und API](OCR_RETRY.md).
+
+## 25. Gesamtes Tagebuch durchsuchen
+
+Öffne **Tagebuch** im Menü, um gebuchte Mahlzeiten und Getränke über alle Tage zu sehen, neueste zuerst. Die Suche findet gespeicherte Lebensmittelnamen auf Deutsch/Englisch, Beschreibungen, Notizen, ursprüngliche KI-Texte oder Barcodes. Groß-/Kleinschreibung und Akzente werden ignoriert; mehrere Suchwörter müssen alle vorkommen. Eine leere Suche zeigt das gesamte Tagebuch. **Zurück / Weiter** blättert durch jeweils 50 Treffer. Die Gesamtzahl berücksichtigt alle passenden Einträge, auch jenseits der 1.000-Einträge-Grenze der Tagesliste.
+
+Jede Zeile zeigt Datum/Uhrzeit in deiner Browser-Zeitzone, Quellentag, Menge, vorhandene Kalorien sowie Verarbeitungs-/Health-Status. Der Name öffnet die bekannte Detailansicht zum Bearbeiten, Kopieren und Löschen. **Zurück zum Tagebuch** behält Suche und Seite bei; die Ergebnisse werden neu geladen. Nach Änderungen in einem anderen Browser **Aktualisieren** verwenden. Rezeptzutaten stehen weiterhin in ihren Rezepten, gebuchte Rezeptportionen dagegen im Tagebuch. Unfertige Inbox-Erfassungen erscheinen erst nach Umwandlung in Tagebucheinträge.
+
+Die Suche nutzt den lokalen Friss-Datenbestand und funktioniert auch ohne Internet bei einer Installation auf deinem Laptop. Sie durchsucht keine externen Lebensmitteldatenbanken und verändert keine Nährwertsummen. [Anleitung und API](JOURNAL.md).
