@@ -70,7 +70,9 @@ def install(app,db,auth,normalize):
             if key not in candidates:candidates[key]=item
         for f in food_search.search(db,normalize,q,lang,15):add({'source':'bls','id':f['bls_code'],'label':f['display_name'],'synonym':f.get('synonym'),'synonym_priority':f.get('synonym_priority',2)})
         for f in own:
-            if query in food_search.term(f['name_de']+' '+f.get('name_en',''),normalize):add({'source':'manual','id':f['id'],'label':f.get('name_'+lang) or f['name_de'],'basis_unit':f.get('basis_unit','g')})
+            bakery=f.get('source') or {}
+            brand=bakery.get('bakery_name','') if bakery.get('provider')=='Bakery' else ''
+            if query in food_search.term(f['name_de']+' '+f.get('name_en','')+' '+brand,normalize):add({'source':'manual','id':f['id'],'label':f.get('name_'+lang) or f['name_de'],'basis_unit':f.get('basis_unit','g'),**({'category':'bakery','brand':brand} if brand else {})})
         for r in recipes:
             if query in food_search.term(r['name'],normalize):add({'source':'recipe','id':r['id'],'label':r['name'],'category':r.get('category','food')})
         # Keep previously chosen OFF products available immediately / offline.

@@ -26,7 +26,8 @@ class CarbohydrateConversion(BaseModel):
     result_g:float|None=Field(default=None,ge=0,allow_inf_nan=False)
 
 class ImportSource(BaseModel):
-    provider:Literal['FoodData Explorer','FDDB']
+    provider:Literal['FoodData Explorer','FDDB','Bakery']
+    bakery_name:str|None=Field(default=None,max_length=100)
     url:str=Field(max_length=2000)
     imported_at:datetime
     basis_g:Literal[100]|None=100
@@ -35,7 +36,13 @@ class ImportSource(BaseModel):
     carbohydrate_conversion:CarbohydrateConversion|None=None
     @model_validator(mode='after')
     def valid(self):
-        self.url=(fddb_import if self.provider=='FDDB' else fooddata_import).canonical_url(self.url)
+        if self.provider=='Bakery':
+            from .bakery import source_url
+            self.url=source_url(self.url)
+            self.bakery_name=(self.bakery_name or '').strip()
+            if not self.bakery_name:raise ValueError('Bakery name required')
+            if self.basis_g!=100 or self.basis_ml is not None:raise ValueError('Bakery nutrition requires per 100 g')
+        else:self.url=(fddb_import if self.provider=='FDDB' else fooddata_import).canonical_url(self.url)
         if (self.basis_g is None)==(self.basis_ml is None):raise ValueError('Exactly one source basis required')
         if self.imported_at.utcoffset() is None:raise ValueError('Import timestamp requires timezone')
         return self
@@ -53,6 +60,7 @@ class ManualEdit(BaseModel):
     @model_validator(mode='after')
     def valid(self):
         if self.source and self.source.basis_ml and 'basis_unit' not in self.model_fields_set:self.basis_unit='ml'
+        if self.source and self.source.provider=='Bakery' and self.basis_unit!='g':raise ValueError('Bakery nutrition requires per 100 g')
         if len(set(self.barcodes))!=len(self.barcodes):raise ValueError('Duplicate barcode')
         if any(not b.isascii() or not b.isdigit() or not 8<=len(b)<=14 for b in self.barcodes):raise ValueError('Barcodes need 8–14 digits; preserve leading zeros')
         self.name_de=self.name_de.strip();self.name_en=self.name_en.strip() or self.name_de
@@ -82,6 +90,12 @@ def find_barcode(c,barcode):
     return None
 
 def check_barcodes(c,value):
+    source=value.get('source') or {}
+    if source.get('provider')=='Bakery':
+        for row in c.execute('SELECT payload FROM manual_ingredients'):
+            other=json.loads(row['payload'])
+            if other['id']!=value['id'] and (other.get('source') or {}).get('provider')=='Bakery' and other['source'].get('url')==source['url']:
+                raise HTTPException(409,'This bakery product is already saved; edit or refresh the existing product')
     for code in value.get('barcodes',[]):
         linked=find_barcode(c,code)
         if linked and linked['id']!=value['id']:raise HTTPException(409,'Barcode '+code+' already belongs to '+linked['name_de'])

@@ -1,0 +1,83 @@
+Object.assign(words.de,{bakery:'Bäckereien',sourceBakery:'Bäckerei',bakeryEnabled:'Bäckereiseite aktivieren',bakerySettingsHint:'Zeigt die zusätzliche Seite für Bäckereiprodukte. Ausschalten erhält gespeicherte Lebensmittel und Einträge; sie bleiben in der normalen Lebensmittelsuche verwendbar. Moss wird nur auf Anforderung abgefragt.',bakeryIntro:'Veröffentlichte Nährwerte von Bäckern verwalten und wie andere Lebensmittel verwenden. Automatischer Import: Bäckerei Moss. Weitere Bäckereien können manuell mit Quellenlink angelegt werden.',bakeryDisabled:'Die Bäckereiseite ist ausgeschaltet. In Einstellungen aktivieren.',bakeryCatalogue:'Moss: Brote und Brötchen',bakeryLoad:'Moss-Sortiment laden',bakeryRemoteHint:'Internet nötig. Katalogwerte pro 100 g; vor dem Speichern wird die Produktseite geprüft. Es werden keine Lebensmittel automatisch gespeichert.',bakeryLoading:'Moss wird abgefragt …',bakeryFilter:'Bäckereiprodukte filtern',bakerySaved:'Gespeicherte Bäckereiprodukte',bakeryEmpty:'Noch keine Bäckereiprodukte gespeichert.',bakeryNoResults:'Keine passenden Produkte.',bakeryPreview:'Prüfen und übernehmen',bakeryAlready:'Bereits gespeichert',bakeryRefresh:'Quellwerte neu laden',bakerySource:'Produktseite / Quelle (HTTPS)',bakeryName:'Bäckerei',bakeryLinkHint:'Moss-Produktlink einfügen. Für andere Bäckereien „Manuell anlegen“ wählen und die veröffentlichten Werte selbst übertragen.',bakeryNew:'Manuell anlegen',bakeryReview:'Werte prüfen, Namen anpassen und unten ausdrücklich speichern. Fehlende Werte bleiben unbekannt. Salz wurde in Natrium umgerechnet; Kohlenhydrate sind europäische Werte ohne Ballaststoffe.',bakeryRetrieved:'Abgerufen',bakeryUse:'Als Mahlzeit verwenden',bakeryUseRecipe:'Als Rezeptzutat verwenden',bakeryPickRecipe:'Bitte ein Rezept auswählen oder anlegen, dann die Zutat mit Menge speichern.',bakeryChooseSource:'Bitte Bäckerei und HTTPS-Quellenlink eingeben.',bakeryNutrition:'Nährwerte pro 100 g',bakeryMissing:'Keine eindeutigen Nährwerte im Katalog. Produktseite prüfen.',bakeryCount:'Produkte',bakerySourceHint:'Quellenangaben gehören zum gespeicherten Lebensmittel. Änderungen vorhandener Verwendungen nur über die entsprechende Speicheroption.',bakeryOffline:'Gespeicherte Produkte sind auch ohne Internet verfügbar.'});
+Object.assign(words.en,{bakery:'Bakeries',sourceBakery:'Bakery',bakeryEnabled:'Enable bakery page',bakerySettingsHint:'Shows an additional page for bakery products. Turning it off keeps saved foods and diary entries; they remain available in normal food search. Moss is contacted only on request.',bakeryIntro:'Manage published bakery nutrition and use products like other foods. Automatic import: Bäckerei Moss. Other bakeries can be maintained manually with a source link.',bakeryDisabled:'The bakery page is disabled. Enable it in Settings.',bakeryCatalogue:'Moss: breads and rolls',bakeryLoad:'Load Moss range',bakeryRemoteHint:'Internet required. Catalogue values are per 100 g; the product page is checked before saving. No foods are saved automatically.',bakeryLoading:'Contacting Moss …',bakeryFilter:'Filter bakery products',bakerySaved:'Saved bakery products',bakeryEmpty:'No bakery products saved yet.',bakeryNoResults:'No matching products.',bakeryPreview:'Review and import',bakeryAlready:'Already saved',bakeryRefresh:'Reload source values',bakerySource:'Product page / source (HTTPS)',bakeryName:'Bakery',bakeryLinkHint:'Paste a Moss product link. For another bakery, choose “Create manually” and enter its published values yourself.',bakeryNew:'Create manually',bakeryReview:'Review the values, adjust the names and explicitly save below. Missing nutrients remain unknown. Salt was converted to sodium; carbohydrates follow European labelling without fibre.',bakeryRetrieved:'Retrieved',bakeryUse:'Use as meal',bakeryUseRecipe:'Use as recipe ingredient',bakeryPickRecipe:'Select or create a recipe first, then save the ingredient with its amount.',bakeryChooseSource:'Enter the bakery name and an HTTPS source link.',bakeryNutrition:'Nutrition per 100 g',bakeryMissing:'No unambiguous catalogue nutrients. Check the product page.',bakeryCount:'products',bakerySourceHint:'Source information belongs to the saved food. Past uses change only with the corresponding save option.',bakeryOffline:'Saved products remain available without internet.'});
+(function(){
+ const nav=document.createElement('button');nav.type='button';nav.dataset.page='bakery';nav.dataset.i='bakery';nav.hidden=true;nav.textContent=t('bakery');nav.onclick=()=>{location.hash='bakery';};document.querySelector('.pageNav').append(nav);
+ const settings=document.createElement('section');settings.className='panel';settings.innerHTML='<h2 data-i="bakery"></h2><p class="note" data-i="bakerySettingsHint"></p><form id="bakerySettings"><label><input id="bakeryEnabled" type="checkbox"> <span data-i="bakeryEnabled"></span></label><button id="bakerySettingsSave" type="submit" data-i="save"></button></form>';$('page-settings').prepend(settings);
+ const page=document.createElement('section');page.id='page-bakery';page.hidden=true;page.innerHTML='<section class="panel"><h2 data-i="bakery"></h2><p class="note" data-i="bakeryIntro"></p><p id="bakeryDisabled" class="note" data-i="bakeryDisabled"></p><div id="bakeryControls"><label for="bakeryFilter" data-i="bakeryFilter"></label><input id="bakeryFilter" type="search" maxlength="200"><h3 data-i="bakerySaved"></h3><p class="note" data-i="bakeryOffline"></p><div id="bakerySavedList"></div><h3 data-i="bakeryCatalogue"></h3><button id="bakeryLoad" type="button" data-i="bakeryLoad"></button><p class="note" data-i="bakeryRemoteHint"></p><p id="bakeryCatalogueStatus" class="note" role="status"></p><div id="bakeryCatalogueList"></div><form id="bakeryLinkForm"><label for="bakeryURL" data-i="bakerySource"></label><input id="bakeryURL" type="url" maxlength="2000" placeholder="https://baeckerei-moss.de/produkt/dinkel-kaiser/" required><p class="note" data-i="bakeryLinkHint"></p><button id="bakeryImport" type="submit" data-i="bakeryPreview"></button><button id="bakeryNew" type="button" data-i="bakeryNew"></button></form><p id="bakeryStatus" class="note" role="status"></p></div></section><div id="bakeryEditorHost"></div>';$('dashboard').append(page);
+ const editor=$('manualEditorPanel'),manualHost=editor.parentElement;
+ const source=document.createElement('div');source.id='bakerySourceEditor';source.hidden=true;source.innerHTML='<p class="note" data-i="bakeryReview"></p><label for="bakerySourceName" data-i="bakeryName"></label><input id="bakerySourceName" maxlength="100"><label for="bakerySourceURL" data-i="bakerySource"></label><input id="bakerySourceURL" type="url" maxlength="2000"><p id="bakerySourceDate" class="note"></p><p class="note" data-i="bakerySourceHint"></p>';editor.insertBefore(source,$('manualForm'));
+ let catalogue=null,generation=0,busy=false,importToken=null;
+ const enabled=()=>!!homePreferences?.bakery_enabled;
+ function releaseImport(token){if(importToken===null||importToken!==token)return;importToken=null;manualImportPending=false;$('manualImportButton').disabled=!manualFieldsReady;}
+ function cancelImport(){if(importToken===null)return;generation++;releaseImport(importToken);lock(false);$('bakeryStatus').textContent=t('manualImportCancelled');}
+ const active=()=>currentPage==='bakery'&&!$('dashboard').hidden&&enabled();
+ const bakeryFood=item=>item.source?.provider==='Bakery';
+ const normalized=value=>String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase();
+ const matches=item=>normalized([item.name,item.name_de,item.name_en,item.bakery_name,item.source?.bakery_name].filter(Boolean).join(' ')).includes(normalized($('bakeryFilter').value.trim()));
+ function lock(value){busy=value;for(const id of ['bakeryLoad','bakeryImport','bakeryNew'])$(id).disabled=value||!manualFieldsReady;}
+ function button(key,fn){const b=document.createElement('button');b.type='button';b.textContent=t(key);b.onclick=fn;return b;}
+ function link(url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener';a.textContent=t('bakerySource');return a;}
+ function nutrition(item){
+  const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent=t('bakeryNutrition');details.append(summary);
+  const table=document.createElement('table');table.className='nutritionTable';
+  for(const [key,n] of Object.entries(item.nutrients||{}).sort(([a],[b])=>compareHomeNutrients(a,b))){const row=document.createElement('tr'),name=document.createElement('th'),value=document.createElement('td');name.scope='row';name.textContent=nutrientLabel(key);value.textContent=formatHome(n.value)+' '+(n.unit==='mcg'?'µg':n.unit);if(key==='dietarySodium'&&typeof saltHintText==='function'){const salt=document.createElement('small');salt.className='saltHint';salt.textContent=saltHintText([n]);value.append(salt);}row.append(name,value);table.append(row);}
+  if(!Object.keys(item.nutrients||{}).length){const note=document.createElement('p');note.textContent=t('bakeryMissing');details.append(note);}details.append(table);return details;
+ }
+ function card(item,saved){
+  const row=document.createElement('article');row.className='bakeryCard';const title=document.createElement('h3');title.textContent=saved?manualName(item):item.name;
+  const info=document.createElement('p');info.className='note';const energy=item.nutrients?.dietaryEnergyConsumed;
+  info.textContent=(item.source?.bakery_name||item.bakery_name)+(item.category?' · '+item.category:'')+' · '+t('per100g')+(energy?' · '+formatHome(energy.value)+' kcal':'');
+  row.append(title,sourceBadge('bakery'),info,link(saved?item.source.url:item.url),nutrition(item));
+  const actions=document.createElement('div');actions.className='bacActions';
+  if(saved){const stamp=document.createElement('p');stamp.className='note';stamp.textContent=t('bakeryRetrieved')+': '+new Date(item.source.imported_at).toLocaleString(lang);row.append(stamp);
+   actions.append(button('bakeryUse',()=>use(item,false)),button('bakeryUseRecipe',()=>use(item,true)),button('edit',()=>open(item)));
+   if(item.source.url.startsWith('https://baeckerei-moss.de/produkt/'))actions.append(button('bakeryRefresh',()=>preview(item.source.url)));
+   actions.append(button('deleteEntry',()=>deleteManual(item)));
+  }else{const existing=manualItems.find(food=>bakeryFood(food)&&food.source.url===item.url);actions.append(button(existing?'bakeryAlready':'bakeryPreview',()=>existing?open(existing):preview(item.url)));}
+  row.append(actions);return row;
+ }
+ function render(){
+  $('bakerySavedList').replaceChildren();$('bakeryCatalogueList').replaceChildren();
+  const saved=manualItems.filter(bakeryFood).filter(matches);if(!saved.length)$('bakerySavedList').textContent=t(manualItems.some(bakeryFood)?'bakeryNoResults':'bakeryEmpty');for(const item of saved)$('bakerySavedList').append(card(item,true));
+  if(catalogue){const filtered=catalogue.products.filter(matches);for(const item of filtered)$('bakeryCatalogueList').append(card(item,false));if(!filtered.length)$('bakeryCatalogueList').textContent=t('bakeryNoResults');$('bakeryCatalogueStatus').textContent=catalogue.products.length+' '+t('bakeryCount')+' · '+t('bakeryRetrieved')+': '+new Date(catalogue.fetched_at).toLocaleString(lang)+(catalogue.warnings.length?' · '+catalogue.warnings.join(' '):'');}
+  syncEditor();
+ }
+ function syncEditor(){
+  const on=active(),has=manualSource?.provider==='Bakery';$('manualBasis').disabled=on&&has;source.hidden=!on||!has;
+  if(on){$('bakeryEditorHost').append(editor);editor.hidden=!has;}
+  else{manualHost.append(editor);editor.hidden=false;}
+  if(has){$('bakerySourceName').value=manualSource.bakery_name||'';$('bakerySourceURL').value=manualSource.url||'';$('bakerySourceDate').textContent=t('bakeryRetrieved')+': '+new Date(manualSource.imported_at).toLocaleString(lang);}
+ }
+ function sync(){nav.hidden=!enabled();$('bakeryEnabled').checked=enabled();$('bakerySettingsSave').disabled=!homePreferences;$('bakeryControls').hidden=!enabled();$('bakeryDisabled').hidden=enabled();if(!enabled()){generation++;lock(false);}render();}
+ function open(item){if(!manualFieldsReady)return;editManual(item);syncEditor();editor.scrollIntoView({behavior:'smooth',block:'start'});}
+ async function preview(url){
+  if(busy||manualImportPending||!active()||!manualFieldsReady)return;if(manualHasDraft()&&!confirm(t('manualImportReplace')))return;
+  const mine=++generation,manualAtStart=manualImportGeneration;importToken=mine;manualImportPending=true;$('manualImportButton').disabled=true;lock(true);$('bakeryStatus').textContent=t('bakeryLoading');
+  try{const imported=await api('/bakeries/import',{method:'POST',body:JSON.stringify({url})});if(mine!==generation||!active()||manualAtStart!==manualImportGeneration)return;
+   const old=manualItems.find(item=>bakeryFood(item)&&item.source.url===imported.source.url);
+   editManual(old?{...old,...imported}:imported);manualEditing=old||null;manualDraft=null;manualSource=imported.source;$('manualAmend').hidden=!old;$('manualSaveHint').hidden=!old;$('manualSave').textContent=t(old?'saveFuture':'save');$('manualEditorTitle').textContent=t(old?'editManual':'newManual');
+   syncEditor();$('bakeryStatus').textContent=t('bakeryReview');editor.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(error){if(mine===generation&&active())$('bakeryStatus').textContent=error.message;}
+  finally{releaseImport(mine);if(mine===generation)lock(false);}
+ }
+ function use(item,recipe){
+  if(attempt||editing){message(t('reusePending'),true);return;}
+  const target=recipe?'recipes':'meals';location.hash=target;showPage(target);
+  useReusable({name_de:item.name_de,name_en:item.name_en,entry:{type:'manual',manual_id:item.id,quantity:null}});
+  if(recipe)message(t('bakeryPickRecipe'));
+ }
+ const oldEdit=editManual;editManual=function(item=null){oldEdit(item);syncEditor();};
+ $('bakerySettings').onsubmit=async event=>{event.preventDefault();if(!homePreferences)return;const b=$('bakerySettingsSave');b.disabled=true;try{await savePreferences({...homePreferences,bakery_enabled:$('bakeryEnabled').checked});sync();message(t('saved'));}catch(error){message(error.message,true);}finally{b.disabled=false;}};
+ $('bakeryLoad').onclick=async()=>{if(busy||!active())return;const mine=++generation;lock(true);$('bakeryCatalogueStatus').textContent=t('bakeryLoading');try{const result=await api('/bakeries/moss/catalogue');if(mine!==generation||!active())return;catalogue=result;render();}catch(error){if(mine===generation&&active())$('bakeryCatalogueStatus').textContent=error.message;}finally{if(mine===generation)lock(false);}};
+ $('bakeryLinkForm').onsubmit=event=>{event.preventDefault();preview($('bakeryURL').value.trim());};
+ $('bakeryURL').oninput=cancelImport;$('manualForm').addEventListener('input',cancelImport);
+ $('bakeryFilter').oninput=render;
+ $('bakeryNew').onclick=()=>{if(!active()||!manualFieldsReady)return;if(manualHasDraft()&&!confirm(t('manualImportReplace')))return;editManual();manualSource={provider:'Bakery',bakery_name:'',url:'',imported_at:new Date().toISOString(),basis_g:100,basis_ml:null,values:[]};syncEditor();$('bakerySourceName').focus();};
+ for(const [id,key] of [['bakerySourceName','bakery_name'],['bakerySourceURL','url']])$(id).oninput=()=>{cancelImport();manualImportGeneration++;if(manualSource?.provider==='Bakery')manualSource[key]=$(id).value;};
+ $('manualForm').addEventListener('submit',event=>{if(active()&&manualSource?.provider==='Bakery'&&(!manualSource.bakery_name.trim()||!manualSource.url.startsWith('https://'))){event.preventDefault();event.stopImmediatePropagation();$('bakeryStatus').textContent=t('bakeryChooseSource');}},true);
+ window.addEventListener('friss-manual-loaded',()=>{lock(busy);render();});
+ window.addEventListener('friss-preferences-updated',sync);window.addEventListener('friss-data-updated',sync);
+ window.addEventListener('friss-page',event=>{if(event.detail!=='bakery'){cancelImport();generation++;lock(false);}sync();});
+ window.addEventListener('friss-logout',()=>{cancelImport();generation++;catalogue=null;busy=false;nav.hidden=true;$('bakeryFilter').value='';$('bakeryURL').value='';$('bakerySavedList').replaceChildren();$('bakeryCatalogueList').replaceChildren();$('bakeryStatus').textContent='';$('bakeryCatalogueStatus').textContent='';$('bakerySourceName').value='';$('bakerySourceURL').value='';$('bakerySourceDate').textContent='';manualHost.append(editor);source.hidden=true;});
+ new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();sync();
+})();

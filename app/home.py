@@ -46,6 +46,7 @@ class Preferences(BaseModel):
     bac: BACProfile | None = None
     goals: Goals | None = None
     missing_nutrients_as_zero: bool = False
+    bakery_enabled: bool = False
 
     @model_validator(mode='after')
     def unique_ids(self):
@@ -201,7 +202,7 @@ def install(app, db, auth, Entry, create, load_recipe, RecipeIntake, recipe_inta
             row=c.execute('SELECT payload FROM preferences WHERE id=1').fetchone()
             value=json.loads(row['payload']) if row else json.loads(json.dumps(DEFAULT))
             images={r['id'] for r in c.execute('SELECT id FROM button_images')}
-        return {'goals':None,'missing_nutrients_as_zero':False,**value,'buttons':[{**b,'has_image':b['id'] in images} for b in value['buttons']]}
+        return {'goals':None,'missing_nutrients_as_zero':False,'bakery_enabled':False,**value,'buttons':[{**b,'has_image':b['id'] in images} for b in value['buttons']]}
 
     @app.get('/settings',dependencies=[Depends(auth)])
     async def get_settings(): return settings()

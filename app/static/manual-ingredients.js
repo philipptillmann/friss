@@ -55,7 +55,7 @@ function buildManualFields(){
 }
 function renderManualList(){
  $('manualList').replaceChildren();const query=$('manualFilter').value.trim().toLocaleLowerCase();
- const filtered=manualItems.filter(i=>(i.name_de+' '+i.name_en+' '+(i.barcodes||[]).join(' ')).toLocaleLowerCase().includes(query));
+ const filtered=manualItems.filter(i=>i.source?.provider!=='Bakery'&&(i.name_de+' '+i.name_en+' '+(i.barcodes||[]).join(' ')).toLocaleLowerCase().includes(query));
  if(!filtered.length)$('manualList').textContent=t('noManual');
  for(const item of filtered){
  const row=document.createElement('div');row.className='favoriteRow';const title=document.createElement('strong');title.textContent=manualName(item);
@@ -71,7 +71,7 @@ async function loadManualIngredients(){
  try{
  const [items,schema]=await Promise.all([api('/manual-ingredients'),api('/manual-ingredients/schema')]);
  if(generation!==manualGeneration||$('dashboard').hidden)return;
- manualItems=items;manualSchema=schema;buildManualFields();renderManualList();renderManualChoices();$('manualSave').disabled=false;$('manualImportButton').disabled=manualImportPending;
+ manualItems=items;manualSchema=schema;buildManualFields();renderManualList();renderManualChoices();$('manualSave').disabled=false;$('manualImportButton').disabled=manualImportPending;if(typeof CustomEvent!=='undefined')window.dispatchEvent?.(new CustomEvent('friss-manual-loaded'));
  }catch(e){if(generation===manualGeneration)message(t('manualLoadError')+' '+e.message,true);}
 }
 function editManual(item=null){

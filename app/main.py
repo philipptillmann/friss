@@ -82,7 +82,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.48.0', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.49.0', lifespan=lifespan)
 
 BLS_UNITS = bls_units.UNITS
 OFF_MAP = nutrient_policy.OFF_MAP
@@ -201,6 +201,8 @@ async def process(e, reuse_off=False, prefer_manual=True):
         e['manual_snapshot']=snapshot
         food={'name_de':snapshot['name_de'],'name_en':snapshot['name_en'],'manual_id':snapshot['id']}
         e['food']=food;e['source']={'provider':'Manual','id':snapshot['id'],'version':snapshot['version']}
+        if (snapshot.get('source') or {}).get('provider')=='Bakery':
+            e['source'].update(provider='Bakery',bakery_name=snapshot['source']['bakery_name'],url=snapshot['source']['url'])
         raw=snapshot['nutrients'];basis=snapshot.get('basis_unit','g')
         if q and q['unit']==basis and snapshot.get('ethanol_g_per100') is not None:
             e['ethanol_g']=snapshot['ethanol_g_per100']*q['value']/100
@@ -909,3 +911,6 @@ off_refresh.install(app,db,auth,load_entry,process,lambda:DATA)
 
 from . import journal
 journal.install(app,db,auth,normalize)
+
+from . import bakery
+bakery.install(app,db,auth)

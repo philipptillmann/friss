@@ -50,3 +50,5 @@ From v1.42.0 backups include `planning_records` (planning/inventory settings, re
 From v1.43.0 backups include `inbox_records` and captured original text/photos, including completed/deleted-item archive records. Earlier ZIPs restore an empty inbox. Restore new inbox archives with v1.43.0 or newer.
 
 From v1.44.0 backups include `barcode_bls_links`, including link versions and removed-link markers. Older archives restore an empty collection; restore these newer archives with v1.44.0 or later.
+
+From v1.49.0 bakery foods and their published source metadata are stored with manual ingredients; `bakery_enabled` is stored in preferences. Both are already included in ZIP backups, without a new table or schema change. Use v1.49.0 or newer to restore and manage bakery foods. Saved bakery foods do not require a separate catalogue download.

@@ -1,3 +1,10 @@
+## 1.49.0 — Optional bakery foods page
+
+- Add an initially disabled Settings toggle and a dedicated Bakeries / Bäckereien page for managing published bakery nutrition separately from ordinary manual foods.
+- Browse the public Moss bread/roll catalogue; import a chosen product after verifying its HTML per-100-g heading, review/edit and explicitly save. Preserve source URL, bakery, retrieval date, original nutrient values, ingredients and allergen text. Salt converts to sodium; missing data stays unknown. Other bakeries can be entered manually with source links.
+- Reuse saved foods in meals, recipes, favorites and normal food search, with a bakery badge and bakery-name search. Retain the existing future-only / correct-history save options. Turning the page off keeps saved foods usable. Existing ZIP backups include settings and foods; no new database table.
+- Bound outbound requests to supported Moss endpoints, validate redirects and response limits, and guard against stale imports/navigation/logout. German/English UI and documentation included.
+
 ## 1.48.0 — Search the complete diary
 
 - Add Journal / Tagebuch navigation to browse and search entries across all dates, newest first, with source tags, timestamps, quantity, calories and Health/processing status.
