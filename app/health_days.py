@@ -25,7 +25,13 @@ def daily(records, day, zone):
     return sorted([e for e in records if not e.get('recipe_id') and datetime.fromisoformat(e['timestamp']).astimezone(zone).date()==day], key=lambda e:e['id'])
 
 def fingerprint(entries):
-    data=[{k:v for k,v in e.items() if k not in ('health_status','export_token')} for e in entries]
+    def neutral(value):
+        if isinstance(value,dict):return {k:neutral(v) for k,v in value.items() if k not in ('recipe_version','version_info')}
+        if isinstance(value,list):return [neutral(v) for v in value]
+        return value
+    # Version labels add provenance without changing Health samples. Preserve
+    # hashes prepared before versioning; actual edits still change revisions.
+    data=[neutral({k:v for k,v in e.items() if k not in ('health_status','export_token')}) for e in entries]
     return hashlib.sha256(json.dumps(data,sort_keys=True).encode()).hexdigest()
 
 def blocked(entries):

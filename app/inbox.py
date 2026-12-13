@@ -84,7 +84,7 @@ def install(app,db,auth,Entry,process,load_recipe,details,RecipeIntake,recipe_en
             try:recipe_id=UUID(body.source_id)
             except ValueError:raise HTTPException(422,'Invalid recipe ID')
             intake=RecipeIntake(id=entry_id,timestamp=timestamp,finished_at=body.finished_at,unit=body.unit,amount=body.amount)
-            e=recipe_entry(details(load_recipe(recipe_id)),intake)
+            e=recipe_entry(details(load_recipe(recipe_id)),intake,freeze=False)
         else:
             if body.unit not in ('g','ml'):raise HTTPException(422,'Food amount needs g or ml')
             if body.source=='bls':
@@ -106,6 +106,9 @@ def install(app,db,auth,Entry,process,load_recipe,details,RecipeIntake,recipe_en
             c.execute('BEGIN IMMEDIATE');current=load(id,c)
             if current['status']=='completed':return replay(current)
             if c.execute('SELECT id FROM entries WHERE id=?',(str(entry_id),)).fetchone():raise HTTPException(409,'Diary ID already exists')
+            if e.get('recipe_snapshot'):
+                from . import recipe_versions
+                recipe_versions.pin(c,e)
             entry_photos.copy(data_dir(),id,entry_id)
             entry_photos.immutable(data_dir()/'originals'/f'{entry_id}.json',json.dumps(original,ensure_ascii=False).encode())
             c.execute('INSERT INTO entries VALUES(?,?,?)',(str(entry_id),digest(original),json.dumps(e)))

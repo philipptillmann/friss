@@ -52,3 +52,5 @@ From v1.43.0 backups include `inbox_records` and captured original text/photos, 
 From v1.44.0 backups include `barcode_bls_links`, including link versions and removed-link markers. Older archives restore an empty collection; restore these newer archives with v1.44.0 or later.
 
 From v1.49.0 bakery foods and their published source metadata are stored with manual ingredients; `bakery_enabled` is stored in preferences. Both are already included in ZIP backups, without a new table or schema change. Use v1.49.0 or newer to restore and manage bakery foods. Saved bakery foods do not require a separate catalogue download.
+
+From v1.50.0 backups include `recipe_versions`, immutable recipe/drink snapshots with content fingerprints and version numbers. Use v1.50.0 or newer to restore these archives. Older v1 ZIPs without the table remain supported: history is recovered from actual diary recipe snapshots during restore. Deleted/overwritten historical content absent from the archive cannot be invented from the current recipe. Version metadata migration preserves nutrients and existing Health export fingerprints.

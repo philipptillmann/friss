@@ -1,3 +1,10 @@
+## 1.50.0 — Immutable recipe versions
+
+- Freeze complete recipe/drink content on first meal use, including nested snapshots. Later field/ingredient changes form a new draft under the same ID; repeated unchanged uses share the frozen version. Deliberate content reverts receive a new version after the current one was used.
+- Add read-only version history with ingredients and whole-recipe nutrients, version labels in diary/Journal/details, and a selector for logging an older frozen version. Copies preserve version references; plans and inbox capture the definition actually used.
+- Preserve old archives during explicit recipe/manual-food corrections while assigning corrected versions to affected meals. Recover legacy versions from actual existing meal snapshots without changing nutrient values, revisions, timestamps or prepared Health fingerprints.
+- Include recipe_versions in ZIP backups; older archives recover history from existing snapshots. German/English UI, docs and lifecycle regression tests included.
+
 ## 1.49.0 — Optional bakery foods page
 
 - Add an initially disabled Settings toggle and a dedicated Bakeries / Bäckereien page for managing published bakery nutrition separately from ordinary manual foods.

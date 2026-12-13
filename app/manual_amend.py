@@ -24,8 +24,8 @@ async def amend(c,food,process,recipe_details,recipe_entry,RecipeIntake,data):
                 if old['health_status']=='claimed':raise HTTPException(409,'Health export in progress; finish it before correcting entries')
                 details=recipe_details(snapshot,ingredients=ingredients)
                 if details['status']!='ready':raise HTTPException(409,'Recipe snapshot cannot be recalculated; resolve missing ingredient data first')
-                q=old['quantity'];replacement=recipe_entry(details,RecipeIntake(id=old['id'],timestamp=old['timestamp'],finished_at=old.get('finished_at'),amount=q['value'],unit=q['unit']))
-                keys=('description','source','recipe_snapshot','nutrients','warnings','reason','status','drinking_water_ml','ethanol_g')
+                q=old['quantity'];replacement=recipe_entry(details,RecipeIntake(id=old['id'],timestamp=old['timestamp'],finished_at=old.get('finished_at'),amount=q['value'],unit=q['unit']),connection=c)
+                keys=('description','source','recipe_snapshot','recipe_version','nutrients','warnings','reason','status','drinking_water_ml','ethanol_g')
                 entry={**old,'revision':old.get('revision',1)+1}
                 for key in keys:
                     if key in replacement:entry[key]=replacement[key]

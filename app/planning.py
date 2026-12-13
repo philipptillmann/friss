@@ -163,7 +163,7 @@ def install(app,db,auth,normalize,load_recipe,details,RecipeIntake,recipe_entry,
             entry_id=uuid5(NAMESPACE_URL,'friss-plan:'+str(id))
             if c.execute('SELECT id FROM entries WHERE id=?',(str(entry_id),)).fetchone():raise HTTPException(409,'A diary entry already exists for this plan')
             intake=RecipeIntake(id=entry_id,timestamp=body.timestamp,finished_at=body.finished_at,amount=p['amount'],unit=p['unit'])
-            e=recipe_entry(p['snapshot'],intake);e['planned_meal_id']=str(id)
+            e=recipe_entry(p['snapshot'],intake,connection=c);e['planned_meal_id']=str(id)
             raw={'planned_meal_id':str(id),'recipe':p['recipe_id'],**intake.model_dump(mode='json')}
             path=data_dir()/'originals'/f'{entry_id}.json';text=json.dumps(raw)
             if path.exists() and path.read_text()!=text:raise HTTPException(409,'Original already exists; retry original time')

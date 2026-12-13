@@ -36,3 +36,7 @@ Ein bloßes Zukunfts-Speichern einer manuellen Zutat verändert die bereits gesp
 - ZIP-Backups enthalten Definitionen, korrigierte Momentaufnahmen und Revisionsdateien wie bisher.
 
 API: `PUT /manual-ingredients/{id}` akzeptiert zusätzlich `amend_existing: true` (Standard false), zusammen mit der aktuellen `version`. Die Antwort enthält `amended_entries`, `amended_direct_entries` und `amended_recipe_entries`. Das Flag und die Zähler werden nicht als Lebensmittel-Nährwerte gespeichert. `PUT /recipes/{id}` verwendet weiterhin `amend_existing` für die Rezeptkorrektur.
+
+## Recipe version archives (v1.50.0)
+
+Recipe/drink versions frozen by a meal are immutable. Future-only edits change the current working definition and leave meal references alone. Explicit recipe or manual-food corrections keep old archives, archive corrected content as needed, and reassign affected diary snapshots to the corresponding corrected version while retaining times and quantities. Already written Health data still requires separate correction. View or log earlier versions using [Recipe version history](RECIPE_VERSIONS.md).

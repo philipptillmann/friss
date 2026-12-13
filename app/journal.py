@@ -22,7 +22,7 @@ def brief(entry, missing_as_zero):
     entry = home.interpreted_entry(entry, missing_as_zero)
     keys = ('id', 'type', 'timestamp', 'description', 'barcode', 'drink', 'quantity',
             'status', 'health_status', 'reason', 'bls_code', 'manual_id', 'source',
-            'off_nutrition_empty', 'revision')
+            'off_nutrition_empty', 'revision', 'recipe_version')
     result = {key: entry[key] for key in keys if key in entry}
     food = entry.get('food') or {}
     result['food'] = {key: food[key] for key in ('name_de', 'name_en', 'product_name', 'bls_code') if key in food}

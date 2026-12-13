@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.49.0**
+**Für Version 1.50.0**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -43,6 +43,8 @@ Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server 
 25. [Gesamtes Tagebuch durchsuchen](#25-gesamtes-tagebuch-durchsuchen)
 
 26. [Bäckereiprodukte](#26-bäckereiprodukte)
+
+27. [Versionsverlauf für Rezepte](#27-versionsverlauf-für-rezepte)
 
 ## 1. Erste Schritte
 
@@ -407,3 +409,13 @@ Gespeicherte Produkte zeigen Quelle und Abrufdatum. **Als Mahlzeit verwenden** �
 **Bearbeiten** oder **Quellwerte neu laden** öffnen die Prüfung. Danach wie bei eigenen Lebensmitteln wählen: nur für die Zukunft speichern oder bisherige Verwendungen ausdrücklich korrigieren. Es gibt keine automatische Hintergrundaktualisierung. Weitere Bäckereien über **Manuell anlegen** pflegen: Bäckereinamen, HTTPS-Quellenlink, Produktnamen und bekannte Werte pro 100 g eintragen. Automatisches Auslesen unterstützt zunächst Moss.
 
 Lebensmittel, Quellenangaben und Schalter werden in ZIP-Sicherungen übernommen und funktionieren in der lokalen Laptop-Installation offline. Katalog und Quellenaktualisierung benötigen Internet. Stückgewichte werden nicht aus Produktnamen geraten; Mengen in Gramm eintragen. [Ausführliche Anleitung und API](BAKERIES.md).
+
+## 27. Versionsverlauf für Rezepte
+
+Rezepte und Getränke behalten einen Namen/eine Identität und erhalten Versionsnummern. Vor der ersten Verwendung ist es **Entwurf v1**. Die erste gebuchte Mahlzeit schreibt die vollständige Definition fest: Zutaten mit Quellenständen, Mengen, Nährwerte, Portionen, fertiges Gewicht/Volumen, Zusätze und Notizen. Unveränderte weitere Verwendungen nutzen dieselbe Version. Spätere Änderungen an Zutaten oder Rezeptfeldern werden zum nächsten Entwurf; mehrere Änderungen vor dessen erster Verwendung bleiben in diesem Entwurf.
+
+Auf Rezepte/Getränke das Rezept auswählen und **Versionsverlauf** öffnen. **Version ansehen** zeigt Zutaten und Nährwerte für das gesamte Rezept unveränderlich an. Gebuchte Mahlzeiten zeigen ihre Version in Tagesliste, Tagebuch und Details; die Details öffnen auch die zugehörige Versionsansicht. Beim Rezeptessen oder bei verschachtelten Rezeptzutaten unter **Verwendete Version** den aktuellen Arbeitsstand oder eine festgeschriebene Version auswählen. Alte Versionen verwenden ihre eigenen Portionen/Gewichte, auch wenn das heutige Rezept geändert oder unvollständig ist.
+
+Vorhandene Mahlzeiten behalten ihre Version. **Speichern und bisherige Einträge korrigieren** bleibt eine ausdrückliche Korrektur: alte Archive bleiben erhalten, die betroffenen Mahlzeiten werden korrigierten Versionsständen zugeordnet. Das gilt auch für rückwirkende Korrekturen eigener Lebensmittel. Health-Daten auf dem iPhone werden nicht umgeschrieben. Kopien behalten die ursprüngliche Version; Essenspläne schreiben ihren gespeicherten Rezeptstand beim Markieren als gegessen fest. Nummern folgen daher der erstmaligen Aufbewahrung, nicht dem Verzehrdatum. Duplizierte Rezepte beginnen einen eigenen Verlauf.
+
+Bestehende Historie wird aus tatsächlich vorhandenen Mahlzeitensnapshots übernommen. Reine Versionskennzeichnungen markieren Health-Exporte nicht als geändert. ZIP-Sicherungen enthalten den Verlauf; zum Wiederherstellen Version 1.50.0 oder neuer nutzen. Änderungen vor der ersten Verwendung eines Versionsstands werden nicht einzeln archiviert. [Details und API](RECIPE_VERSIONS.md).

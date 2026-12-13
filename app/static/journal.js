@@ -20,7 +20,7 @@ Object.assign(words.de,{journal:'Tagebuch',journalTitle:'Alle Tagebucheinträge'
    const energy=entry.nutrients?.dietaryEnergyConsumed;
    meta.textContent=new Date(entry.timestamp).toLocaleString(lang,{year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})+' · '+quantity+(energy?.value!=null?' · '+formatNumber(energy.value)+' kcal':'');
    const health=document.createElement('p');health.textContent=t(entry.health_status);
-   body.append(link,badges,meta,health);
+   body.append(link,badges,meta,health);if(entry.recipe_version){const version=document.createElement('span');version.className='badge recipeVersionBadge';version.textContent='v'+entry.recipe_version;link.after(version);}
    if(entry.reason){const reason=document.createElement('p');reason.textContent=entry.reason;body.append(reason);}
    const status=document.createElement('span');status.className='badge'+(entry.status==='processed'?'':' open');status.textContent=t(entry.status);
    item.append(body,status);$('journalList').append(item);

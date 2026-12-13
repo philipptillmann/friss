@@ -16,6 +16,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from . import entry_photos
 from . import authentication as login_auth
 from . import bls_units, nutrient_policy
+from . import recipe_versions
 import time
 import secrets
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -61,14 +62,17 @@ async def lifespan(app):
         CREATE TABLE IF NOT EXISTS manual_ingredients(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS favorites(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS recipes(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS recipe_versions(recipe_id TEXT NOT NULL,version INTEGER NOT NULL,fingerprint TEXT NOT NULL,payload TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(recipe_id,version));
         CREATE TABLE IF NOT EXISTS health_days(id TEXT PRIMARY KEY, day TEXT NOT NULL, timezone TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(day,timezone));
         CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, payload TEXT NOT NULL);
+        CREATE INDEX IF NOT EXISTS entry_recipe_parent ON entries(json_extract(payload,'$.recipe_id'));
         CREATE TABLE IF NOT EXISTS json_import_batches(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, payload TEXT NOT NULL, token TEXT NOT NULL, lease REAL NOT NULL);
         ''')
         for path in sorted((DATA / 'bls').glob('*.json')):
             for food in json.loads(path.read_text()).values():
                 c.execute('INSERT OR IGNORE INTO foods VALUES(?,?,?)', (food['bls_code'], json.dumps(food), normalize(food['name_de']+' '+food['name_en'])))
         bls_units.migrate(c)
+        recipe_versions.migrate(c)
     yield
 
 bearer = HTTPBearer(auto_error=False)
@@ -82,7 +86,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.49.0', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.50.0', lifespan=lifespan)
 
 BLS_UNITS = bls_units.UNITS
 OFF_MAP = nutrient_policy.OFF_MAP
@@ -646,7 +650,7 @@ def load_recipe(id):
     if not row: raise HTTPException(404, 'Recipe not found')
     return json.loads(row['payload'])
 
-def recipe_details(recipe,ingredients=None):
+def recipe_details(recipe,ingredients=None,connection=None):
     if ingredients is None:
         with db() as c:
             ingredients=[json.loads(r['payload']) for r in c.execute('SELECT payload FROM entries')]
@@ -683,7 +687,11 @@ def recipe_details(recipe,ingredients=None):
     if ready and missing_as_zero:
         pseudo={'type':'recipe','status':'processed','quantity':{'value':1,'unit':'fraction'},'nutrients':totals,'recipe_snapshot':{**recipe,'ingredients':ingredients}}
         totals={k:v for k,v in home.nutrient_values(pseudo,True).items() if v.get('value') is not None and v.get('unit')}
-    return {**recipe,'raw_nutrients':raw_totals,'raw_ingredients':ingredients,'ethanol_g':ethanol,'drinking_water_ml':water,'ingredients':[home.interpreted_entry(e,missing_as_zero) for e in ingredients],'status':'ready' if ready else 'needs_review','nutrients':totals if ready else {},'health_blocked':blocked,'warnings':list(dict.fromkeys(w for e in ingredients for w in e.get('warnings',[])))}
+    result={**recipe,'raw_nutrients':raw_totals,'raw_ingredients':ingredients,'ethanol_g':ethanol,'drinking_water_ml':water,'ingredients':[home.interpreted_entry(e,missing_as_zero) for e in ingredients],'status':'ready' if ready else 'needs_review','nutrients':totals if ready else {},'health_blocked':blocked,'warnings':list(dict.fromkeys(w for e in ingredients for w in e.get('warnings',[])))}
+    if connection is None:
+        with db() as c:info=recipe_versions.describe(c,result)
+    else:info=recipe_versions.describe(connection,result)
+    return {**result,'recipe_version':info['version'],'version_info':info}
 
 @app.post('/recipes', status_code=201, dependencies=[Depends(auth)])
 async def create_recipe(body: Recipe):
@@ -691,7 +699,8 @@ async def create_recipe(body: Recipe):
     with db() as c:
         old=c.execute('SELECT payload FROM recipes WHERE id=?',(r['id'],)).fetchone()
         if old:
-            if json.loads(old['payload'])!=r: raise HTTPException(409,'Recipe ID already used')
+            if any(json.loads(old['payload']).get(k)!=v for k,v in r.items()): raise HTTPException(409,'Recipe ID already used')
+            r=json.loads(old['payload'])
         else: c.execute('INSERT INTO recipes VALUES(?,?)',(r['id'],json.dumps(r)))
     return recipe_details(r)
 
@@ -717,6 +726,7 @@ async def duplicate_recipe(id: UUID,body: RecipeDuplicate):
             source=c.execute('SELECT payload FROM recipes WHERE id=?',(str(id),)).fetchone()
             if not source:raise HTTPException(404,'Recipe not found')
             r={**json.loads(source['payload']),'id':str(body.id),'name':body.name,'copied_from':str(id),'duplicate_request':request}
+            r.pop('recipe_version',None)
             ingredients=[json.loads(row['payload']) for row in c.execute('SELECT payload FROM entries')]
             ingredients=[e for e in ingredients if e.get('recipe_id')==str(id)]
             for ingredient in ingredients:
@@ -763,18 +773,19 @@ async def edit_recipe(id: UUID, body: RecipeEdit):
         row=c.execute('SELECT payload FROM recipes WHERE id=?',(str(id),)).fetchone()
         if not row:raise HTTPException(404,'Recipe not found')
         previous=json.loads(row['payload'])
-        r={**{k:previous[k] for k in ('copied_from','duplicate_request','import_source','import_request_fingerprint') if k in previous},'id':str(id),**body.model_dump(mode='json',exclude={'amend_existing'})}
+        r={**{k:previous[k] for k in ('copied_from','duplicate_request','import_source','import_request_fingerprint','recipe_version') if k in previous},'id':str(id),**body.model_dump(mode='json',exclude={'amend_existing'})}
+        c.execute('UPDATE recipes SET payload=? WHERE id=?',(json.dumps(r),str(id)))
         updated=[]
         if body.amend_existing:
-            details=recipe_details(r)
+            details=recipe_details(r,connection=c)
             if details['status']!='ready':raise HTTPException(409,'Resolve ingredients before amending logged entries')
             entries=[json.loads(row['payload']) for row in c.execute('SELECT payload FROM entries')]
             for old in entries:
                 if old.get('recipe_id') or old.get('type')!='recipe' or old.get('source',{}).get('recipe_id')!=str(id):continue
                 if old['health_status']=='claimed':raise HTTPException(409,'Health export in progress; finish it before correcting entries')
                 q=old['quantity']
-                replacement=recipe_entry(details,RecipeIntake(id=old['id'],timestamp=old['timestamp'],finished_at=old.get('finished_at'),amount=q['value'],unit=q['unit']))
-                changes={k:replacement.get(k) for k in ('description','source','recipe_snapshot','nutrients','warnings','reason','status','drinking_water_ml','ethanol_g')}
+                replacement=recipe_entry(details,RecipeIntake(id=old['id'],timestamp=old['timestamp'],finished_at=old.get('finished_at'),amount=q['value'],unit=q['unit']),connection=c)
+                changes={k:replacement.get(k) for k in ('description','source','recipe_snapshot','recipe_version','nutrients','warnings','reason','status','drinking_water_ml','ethanol_g')}
                 if all(old.get(k)==v for k,v in changes.items()):continue
                 audit=DATA/'originals'/f"{old['id']}-revision-{old.get('revision',1)}.json"
                 text=json.dumps(old,ensure_ascii=False)
@@ -785,7 +796,7 @@ async def edit_recipe(id: UUID, body: RecipeEdit):
                     if changes[key] is None:entry.pop(key,None)
                 c.execute('UPDATE entries SET payload=? WHERE id=?',(json.dumps(entry),entry['id']))
                 updated.append(entry['id'])
-        c.execute('UPDATE recipes SET payload=? WHERE id=?',(json.dumps(r),str(id)))
+        r=json.loads(c.execute('SELECT payload FROM recipes WHERE id=?',(str(id),)).fetchone()['payload'])
     return {**recipe_details(r),'amended_entries':len(updated)}
 
 class RecipeIntake(BaseModel):
@@ -794,6 +805,7 @@ class RecipeIntake(BaseModel):
     finished_at: datetime | None = None
     unit: Literal['portion','fraction','g','ml']
     amount: float = Field(gt=0, allow_inf_nan=False)
+    version: int | None = Field(default=None,ge=1)
 
     @model_validator(mode='after')
     def timezone_required(self):
@@ -803,35 +815,45 @@ class RecipeIntake(BaseModel):
         return self
 
 
-def recipe_entry(r,body):
+def recipe_entry(r,body,connection=None,freeze=True):
     if r['status']!='ready': raise HTTPException(409,'Resolve all ingredients and quantities first')
     if body.unit=='g' and not r['finished_weight_g']:
         raise HTTPException(422,'Set finished recipe weight before logging grams')
     if body.unit=='ml' and not r.get('finished_volume_ml'):raise HTTPException(422,'Set total drink volume before logging ml')
+    snapshot={**{k:v for k,v in r.items() if k not in ('raw_nutrients','raw_ingredients','version_info')},'nutrients':r['raw_nutrients'],'ingredients':r['raw_ingredients']}
+    if freeze:
+        if connection is None:
+            with db() as c:
+                c.execute('BEGIN IMMEDIATE');snapshot=recipe_versions.capture(c,snapshot)
+        else:snapshot=recipe_versions.capture(connection,snapshot)
+        r=recipe_versions.details(snapshot)
     factor=body.amount / r['servings'] if body.unit=='portion' else body.amount / r['finished_weight_g'] if body.unit=='g' else body.amount/r['finished_volume_ml'] if body.unit=='ml' else body.amount
     e={'id':str(body.id),'type':'recipe','timestamp':body.timestamp.isoformat(),'finished_at':body.finished_at.isoformat() if body.finished_at else None,'status':'processed','health_status':'pending','revision':1,'description':r['name'],'quantity':{'value':body.amount,'unit':body.unit},'source':{'provider':'BLS' if r['health_blocked'] else 'Recipe','recipe_id':r['id']},'recipe_snapshot':{**{k:v for k,v in r.items() if k not in ('raw_nutrients','raw_ingredients')},'nutrients':r['raw_nutrients'],'ingredients':r['raw_ingredients']},'nutrients':{k:{'value':v['value']*factor,'unit':v['unit']} for k,v in r['raw_nutrients'].items()},'warnings':r['warnings']+['Nutrients missing in any ingredient remain unknown; cooking losses are not modelled'],'reason':None}
     ethanol=r['ethanol_g']
     if r['drinking_water_ml']: e['drinking_water_ml']=r['drinking_water_ml']*factor
     if ethanol: e['ethanol_g']=ethanol*factor
+    e['recipe_snapshot']=snapshot
+    if snapshot.get('recipe_version'):
+        e['recipe_version']=snapshot['recipe_version'];e['source']['recipe_version']=snapshot['recipe_version']
     return e
 
 @app.post('/recipes/{id}/intake', status_code=201, dependencies=[Depends(auth)])
 async def recipe_intake(id:UUID, body:RecipeIntake):
-    original={'recipe':str(id),**body.model_dump(mode='json')}
+    original={'recipe':str(id),**body.model_dump(mode='json',exclude={'version'} if body.version is None else set())}
     fingerprint=hashlib.sha256(json.dumps(original,sort_keys=True).encode()).hexdigest()
     with db() as c:
         old=c.execute('SELECT fingerprint,payload FROM entries WHERE id=?',(str(body.id),)).fetchone()
     if old:
         if old['fingerprint']!=fingerprint: raise HTTPException(409,'ID already used')
         return json.loads(old['payload'])
-    r=recipe_details(load_recipe(id))
-    e=recipe_entry(r,body)
     with db() as c:
         c.execute('BEGIN IMMEDIATE')
-        old=c.execute('SELECT fingerprint,payload FROM entries WHERE id=?',(e['id'],)).fetchone()
+        old=c.execute('SELECT fingerprint,payload FROM entries WHERE id=?',(str(body.id),)).fetchone()
         if old:
             if old['fingerprint']!=fingerprint: raise HTTPException(409,'ID already used')
             return json.loads(old['payload'])
+        r=recipe_versions.details(recipe_versions.get(c,id,body.version)) if body.version else recipe_details(load_recipe(id),connection=c)
+        e=recipe_entry(r,body,connection=c)
         (DATA/'originals'/f"{e['id']}.json").write_text(json.dumps(original))
         c.execute('INSERT INTO entries VALUES(?,?,?)',(e['id'],fingerprint,json.dumps(e)))
     return e
@@ -914,3 +936,5 @@ journal.install(app,db,auth,normalize)
 
 from . import bakery
 bakery.install(app,db,auth)
+
+recipe_versions.install(app,db,auth,load_recipe,recipe_details)

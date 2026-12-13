@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.49.0**
+**For version 1.50.0**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -43,6 +43,8 @@ Friss is a self-hosted food and drink diary. Your server stores entries, origina
 25. [Browse and search the complete diary](#25-browse-and-search-the-complete-diary)
 
 26. [Bakery foods](#26-bakery-foods)
+
+27. [Recipe version history](#27-recipe-version-history)
 
 ## 1. Getting started
 
@@ -407,3 +409,13 @@ Saved products show source links and retrieval dates. **Use as meal** opens capt
 Use **Edit** or **Reload source values**, review and choose the existing save options: future entries only, or explicitly correct previous uses. There are no scheduled website refreshes. **Create manually** supports other bakeries: fill bakery name, HTTPS source link, food name and known per-100-g nutrients. Automated website extraction currently supports Moss only.
 
 Saved foods, source metadata and the toggle are part of ZIP backups and work in your laptop installation offline. Catalogue/source refresh needs internet. No piece weight is guessed from a product name; amounts are entered in grams. [Detailed guide and API](BAKERIES.md).
+
+## 27. Recipe version history
+
+Recipes and drinks keep one name/identity with numbered versions. Before first use, edits are a **Draft v1**. Logging a meal freezes the complete definition: ingredients and their source snapshots, quantities, nutrients, servings, finished weight/volume, additions and notes. Logging it again unchanged reuses that version. Later edits to ingredients or recipe fields become the next draft; several edits before its first use stay in that draft.
+
+On Recipes/Drinks, select a recipe and open **Version history**. **View version** shows frozen ingredients and whole-recipe nutrition without editing the archive. Logged meals show their version in the daily list, Journal and details; details can open the same frozen view. When adding a recipe meal or nested recipe ingredient, choose **Current recipe** or a frozen version under **Version to use**. Old versions use their own servings/weight/volume even if today's recipe changed or has incomplete ingredients.
+
+Existing meals keep their version. **Save and correct previously logged entries** remains an explicit correction: old archives are retained and affected meals reference corrected content. The same applies to retrospective manual-food corrections. Health samples on the iPhone are not rewritten. Copies keep the original version; planned meals freeze the saved planned definition when marked eaten, so their version numbers follow first preservation order. Duplicating a recipe starts a separate history.
+
+Legacy history is recovered from actual existing meal snapshots. Version labels alone do not mark Health exports as changed. ZIP backups include history; use v1.50.0 or newer when restoring. Edits before a version's first use are not individually archived. [Details and API](RECIPE_VERSIONS.md).

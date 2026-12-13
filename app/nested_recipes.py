@@ -41,7 +41,7 @@ def install(app,db,auth,RecipeIntake,load_recipe,details,make_entry,data_dir):
 
     @app.post('/recipes/{parent}/ingredients/recipe',status_code=201,dependencies=[Depends(auth)])
     async def add(parent:UUID,body:Ingredient):
-        original={'parent_recipe':str(parent),**body.model_dump(mode='json')};fingerprint=hashlib.sha256(json.dumps(original,sort_keys=True).encode()).hexdigest()
+        original={'parent_recipe':str(parent),**body.model_dump(mode='json',exclude={'version'} if body.version is None else set())};fingerprint=hashlib.sha256(json.dumps(original,sort_keys=True).encode()).hexdigest()
         with db() as c:
             c.execute('BEGIN IMMEDIATE')
             old=c.execute('SELECT fingerprint,payload FROM entries WHERE id=?',(str(body.id),)).fetchone()
@@ -49,8 +49,9 @@ def install(app,db,auth,RecipeIntake,load_recipe,details,make_entry,data_dir):
                 if old['fingerprint']!=fingerprint:raise HTTPException(409,'Ingredient ID already used with different content')
                 return json.loads(old['payload'])
             load_recipe(parent)
-            r=details(load_recipe(body.recipe_id));guard(c,str(parent),str(body.recipe_id),r)
-            e=make_entry(r,body);e['recipe_id']=str(parent)
+            from . import recipe_versions
+            r=recipe_versions.details(recipe_versions.get(c,body.recipe_id,body.version)) if body.version else details(load_recipe(body.recipe_id));guard(c,str(parent),str(body.recipe_id),r)
+            e=make_entry(r,body,connection=c,freeze=False);e['recipe_id']=str(parent)
             immutable(data_dir()/'originals'/f'{body.id}.json',json.dumps(original,ensure_ascii=False))
             c.execute('INSERT INTO entries VALUES(?,?,?)',(str(body.id),fingerprint,json.dumps(e)))
         return e

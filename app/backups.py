@@ -16,7 +16,7 @@ import zipfile
 from fastapi import Depends,HTTPException,Request,Response
 from fastapi.responses import JSONResponse
 
-TABLES=('barcode_bls_links','inbox_records','planning_records','food_synonyms','foods','search_selections','food_search_selections','preferences','button_images','manual_ingredients','favorites','recipes','health_days','entries','json_import_batches')
+TABLES=('barcode_bls_links','inbox_records','planning_records','food_synonyms','foods','search_selections','food_search_selections','preferences','button_images','manual_ingredients','favorites','recipes','recipe_versions','health_days','entries','json_import_batches')
 ROOTS=('originals','bls')
 MAX_ZIP=128*1024*1024
 MAX_EXPANDED=512*1024*1024
@@ -100,6 +100,7 @@ def unpack(content,db):
             if 'planning_records' not in doc['tables']:doc['tables']['planning_records']=[]
             if 'inbox_records' not in doc['tables']:doc['tables']['inbox_records']=[]
             if 'barcode_bls_links' not in doc['tables']:doc['tables']['barcode_bls_links']=[]
+            if 'recipe_versions' not in doc['tables']:doc['tables']['recipe_versions']=[]
             if set(doc['tables'])!=set(TABLES):raise ValueError('Missing or unknown data tables')
             files=doc.get('files')
             if not isinstance(files,dict) or set(names)!={'backup.json',*files}:raise ValueError('Attachment manifest mismatch')
@@ -123,6 +124,9 @@ def unpack(content,db):
                         if key=='payload':
                             payload=json.loads(value)
                             if not isinstance(payload,dict):raise ValueError('Invalid record payload')
+                            if table=='recipe_versions':
+                                from . import recipe_versions
+                                if payload.get('id')!=row['recipe_id'] or payload.get('recipe_version')!=row['version'] or not isinstance(row['version'],int) or row['version']<1 or recipe_versions.fingerprint(payload)!=row['fingerprint']:raise ValueError('Invalid recipe version archive')
                             if table in ('entries','recipes','manual_ingredients','favorites','health_days','json_import_batches') and 'id' in payload and str(payload['id'])!=str(row['id'] if 'id' in row else row['code']):raise ValueError('Record ID mismatch')
                             if table=='entries' and not {'id','type','timestamp','status','health_status','revision'}<=set(payload):raise ValueError('Invalid diary entry')
         return doc,blobs
@@ -151,6 +155,8 @@ def restore(doc,blobs,db,data,version):
                     c.execute('DELETE FROM '+table)
                     cols=columns(c,table)
                     for row in doc['tables'][table]:c.execute('INSERT INTO '+table+' ('+','.join(cols)+') VALUES ('+','.join('?' for _ in cols)+')',[row[k] for k in cols])
+                from . import recipe_versions
+                recipe_versions.migrate(c)
                 for root in ROOTS:
                     if (data/root).exists():(data/root).rename(stage/('old-'+root));moved.append(root)
                     (stage/root).rename(data/root);installed.append(root)

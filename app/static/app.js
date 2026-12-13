@@ -146,12 +146,13 @@ function updateMealRecipeInfo(){
 }
 async function submitMealRecipe(event){
  if(!attempt){
- const recipe=recipeRows.find(r=>r.id===$('mealRecipe').value);
+ const recipe=typeof selectedIntakeVersionRecipe==='function'?selectedIntakeVersionRecipe():recipeRows.find(r=>r.id===$('mealRecipe').value);
  if(!recipe){message(t('chooseRecipe'),true);return;}
- if((recipe.category||'food')!==intakeCategory()){message(t('chooseRecipe'),true);return;}
+ if(((recipeRows.find(r=>r.id===recipe.id)||recipe).category||'food')!==intakeCategory()){message(t('chooseRecipe'),true);return;}
  if(recipe.status!=='ready'){message(t('recipeHint'),true);return;}
  if($('mealRecipeUnit').value==='g'&&!recipe.finished_weight_g){message(t('finishedWeight'),true);return;}
  attempt={recipe:recipe.id,parent:recipePage()?activeRecipe:null,body:{id:uuid(),timestamp:new Date($('time').value).toISOString(),unit:$('mealRecipeUnit').value,amount:Number($('mealRecipeAmount').value),finished_at:$('entryFinish').value?new Date($('entryFinish').value).toISOString():null}};
+ if(typeof selectedIntakeVersionNumber==='function'&&selectedIntakeVersionNumber())attempt.body.version=selectedIntakeVersionNumber();
  }
  $('save').disabled=true;
  try{await api(attempt.parent?'/recipes/'+attempt.parent+'/ingredients/recipe':'/recipes/'+attempt.recipe+'/intake',{method:'POST',body:JSON.stringify(attempt.parent?{...attempt.body,recipe_id:attempt.recipe}:attempt.body)});reset();await refresh();message(t('saved'));}
