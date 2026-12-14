@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.50.0**
+**Für Version 1.50.1**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -326,6 +326,8 @@ Dienst im vertrauenswürdigen LAN/VPN belassen. Für Zugriff außerhalb einer ve
 Passwort ändern: Passwortskript ausführen und Container neu erstellen; alte Sitzungen werden ungültig. Das Passwortskript ändert den API-Schlüssel nicht. `.env` und Infrastruktur separat sichern.
 
 ## 16. Probleme lösen
+
+Langsames Speichern: Version 1.50.1 vermeidet wiederholtes Einlesen der gesamten Historie und reduziert Wartezeiten/Datenmenge bei Aktualisierungen. Aktualisieren, Seite neu öffnen und einen BLS-/manuellen Eintrag oder Wasser im Heimnetz und über VPN vergleichen. Barcode-Anbieter, Importe und OCR können separat Zeit benötigen. [Messwerte und Diagnose](PERFORMANCE.md).
 
 | Problem | Prüfen/Handeln |
 | --- | --- |

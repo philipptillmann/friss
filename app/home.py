@@ -1,5 +1,5 @@
 """Persisted Home preferences, button images, and daily nutrient summaries."""
-from . import bls_units, alcohol, nutrient_policy, off_refresh
+from . import bls_units, alcohol, nutrient_policy, off_refresh, entry_queries
 import io
 import json
 import math
@@ -291,7 +291,8 @@ def install(app, db, auth, Entry, create, load_recipe, RecipeIntake, recipe_inta
     @app.get('/home-summary',dependencies=[Depends(auth)])
     async def summary(start:datetime,end:datetime):
         if start.utcoffset() is None or end.utcoffset() is None or end<=start or end-start>timedelta(days=2): raise HTTPException(422,'Provide a timezone-aware day range')
-        with db() as c: records=[json.loads(r['payload']) for r in c.execute('SELECT payload FROM entries')]
-        records=[e for e in records if not e.get('recipe_id')]
-        daily=[e for e in records if start<=datetime.fromisoformat(e['timestamp'])<end]
-        return {**summarize(daily,settings()['missing_nutrients_as_zero']),'current_bac':current_bac(records,settings()['bac'],datetime.now(timezone.utc))}
+        prefs=settings()
+        with db() as c:
+            daily=list(entry_queries.diary(c,start,end))
+            records=entry_queries.alcohol(c) if prefs['bac'] else []
+        return {**summarize(daily,prefs['missing_nutrients_as_zero']),'current_bac':current_bac(records,prefs['bac'],datetime.now(timezone.utc))}

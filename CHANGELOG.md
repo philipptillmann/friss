@@ -1,3 +1,10 @@
+## 1.50.1 — Faster save refresh
+
+- Use indexed recipe ingredient, selected-day and alcohol reads instead of repeatedly decoding the entire diary; reuse recipe-list connections and stream recent-food iteration.
+- Add compatible `GET /recipes?include_raw=false` for smaller dashboard/planning responses and gzip compression for bulk JSON reads, leaving photos/ZIPs unchanged.
+- Start independent dashboard refresh requests together and discard outdated responses after newer refreshes, day changes or sign-out. Persistence acknowledgement/retry behavior stays intact.
+- Preserve microsecond/UTC-offset filtering, full historical BAC, recipe version snapshots and Health states. Add performance regressions, synthetic benchmark and English/German guidance.
+
 ## 1.50.0 — Immutable recipe versions
 
 - Freeze complete recipe/drink content on first meal use, including nested snapshots. Later field/ingredient changes form a new draft under the same ID; repeated unchanged uses share the frozen version. Deliberate content reverts receive a new version after the current one was used.

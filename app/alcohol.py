@@ -8,6 +8,7 @@ import json
 import math
 from datetime import datetime, timedelta, timezone
 from fastapi import Depends, HTTPException
+from . import entry_queries
 
 
 def alcohol_entries(records):
@@ -72,7 +73,7 @@ def install(app,db,auth):
         if start.utcoffset() is None or end.utcoffset() is None or not 0<(end-start).total_seconds()<=72*3600:
             raise HTTPException(422,'Provide a timezone-aware range of at most 72 hours')
         with db() as c:
-            records=[json.loads(r['payload']) for r in c.execute('SELECT payload FROM entries')]
+            records=entry_queries.alcohol(c,full=True)
             row=c.execute('SELECT payload FROM preferences WHERE id=1').fetchone()
             profile=json.loads(row['payload']).get('bac') if row else None
         logged=alcohol_entries(records)

@@ -17,6 +17,8 @@ from . import entry_photos
 from . import authentication as login_auth
 from . import bls_units, nutrient_policy
 from . import recipe_versions
+from . import entry_queries
+from .read_compression import ReadCompression
 import time
 import secrets
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
@@ -66,6 +68,8 @@ async def lifespan(app):
         CREATE TABLE IF NOT EXISTS health_days(id TEXT PRIMARY KEY, day TEXT NOT NULL, timezone TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(day,timezone));
         CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, payload TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS entry_recipe_parent ON entries(json_extract(payload,'$.recipe_id'));
+        CREATE INDEX IF NOT EXISTS entry_diary_time ON entries(julianday(json_extract(payload,'$.timestamp'))) WHERE coalesce(json_extract(payload,'$.recipe_id'),'')='';
+        CREATE INDEX IF NOT EXISTS entry_alcohol_time ON entries(julianday(json_extract(payload,'$.timestamp'))) WHERE coalesce(json_extract(payload,'$.recipe_id'),'')='' AND (json_extract(payload,'$.drink')='alcohol' OR coalesce(json_extract(payload,'$.ethanol_g'),0)>0);
         CREATE TABLE IF NOT EXISTS json_import_batches(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, payload TEXT NOT NULL, token TEXT NOT NULL, lease REAL NOT NULL);
         ''')
         for path in sorted((DATA / 'bls').glob('*.json')):
@@ -86,7 +90,8 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.50.0', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.50.1', lifespan=lifespan)
+app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
 OFF_MAP = nutrient_policy.OFF_MAP
@@ -296,13 +301,15 @@ async def create(entry: Entry):
 
 @app.get('/entries', dependencies=[Depends(auth)])
 async def entries(status: str | None=None, limit:int=Query(default=100,ge=1,le=1000), start:datetime | None=None, end:datetime | None=None):
-    with db() as c:
-        rows=c.execute('SELECT payload FROM entries ORDER BY rowid DESC').fetchall()
-    missing_as_zero=nutrient_policy.enabled(db)
-    result=[json.loads(r['payload']) for r in rows]
     if any(t is not None and t.utcoffset() is None for t in (start,end)):
         raise HTTPException(422, 'Date filters require timezone')
-    selected=[e for e in result if not e.get('recipe_id') and (status is None or ('processed' if missing_as_zero and nutrient_policy.ready(e) else e['status'])==status) and (start is None or datetime.fromisoformat(e['timestamp'])>=start) and (end is None or datetime.fromisoformat(e['timestamp'])<end)][:limit]
+    selected=[]
+    with db() as c:
+        missing_as_zero=nutrient_policy.enabled(connection=c)
+        for e in entry_queries.diary(c,start,end,descending=True):
+            if status is not None and ('processed' if missing_as_zero and nutrient_policy.ready(e) else e['status'])!=status:continue
+            selected.append(e)
+            if len(selected)==limit:break
     return [home.interpreted_entry(e,missing_as_zero) for e in selected]
 
 @app.delete('/entries', dependencies=[Depends(auth)])
@@ -652,11 +659,12 @@ def load_recipe(id):
 
 def recipe_details(recipe,ingredients=None,connection=None):
     if ingredients is None:
-        with db() as c:
-            ingredients=[json.loads(r['payload']) for r in c.execute('SELECT payload FROM entries')]
-        ingredients=[e for e in ingredients if e.get('recipe_id')==recipe['id']]
+        def read(c):return [json.loads(r['payload']) for r in c.execute("SELECT payload FROM entries WHERE json_extract(payload,'$.recipe_id')=? ORDER BY rowid",(recipe['id'],))]
+        if connection is None:
+            with db() as c:ingredients=read(c)
+        else:ingredients=read(connection)
     additions=recipe.get('alcohol_abv') is not None or any(recipe.get(k,0)>0 for k in ['added_water_ml','added_caffeine_mg','added_ethanol_g'])
-    missing_as_zero=nutrient_policy.enabled(db)
+    missing_as_zero=nutrient_policy.enabled(connection=connection) if connection is not None else nutrient_policy.enabled(db)
     ready=(bool(ingredients) or additions) and all(nutrient_policy.ready(e) if missing_as_zero else e['status']=='processed' for e in ingredients)
     totals={}
     # A nutrient absent from any ingredient is unknown for the entire recipe.
@@ -705,9 +713,11 @@ async def create_recipe(body: Recipe):
     return recipe_details(r)
 
 @app.get('/recipes', dependencies=[Depends(auth)])
-async def recipes():
-    with db() as c: rows=c.execute('SELECT payload FROM recipes ORDER BY rowid DESC').fetchall()
-    return [recipe_details(json.loads(r['payload'])) for r in rows]
+async def recipes(include_raw:bool=True):
+    with db() as c:
+        rows=c.execute('SELECT payload FROM recipes ORDER BY rowid DESC').fetchall()
+        result=[recipe_details(json.loads(r['payload']),connection=c) for r in rows]
+    return result if include_raw else [{k:v for k,v in r.items() if k not in ('raw_nutrients','raw_ingredients')} for r in result]
 
 class RecipeDuplicate(BaseModel):
     id: UUID

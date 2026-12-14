@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.50.0**
+**For version 1.50.1**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -326,6 +326,8 @@ Keep the service on your trusted LAN/VPN. Use HTTPS for access outside a trusted
 Changing password: run the password script and recreate the container; old sessions are invalidated. The password script does not rotate the API key. Keep `.env` and infrastructure backups separately.
 
 ## 16. Troubleshooting
+
+Slow saves: v1.50.1 removes repeated full-history recipe/day reads and reduces refresh round trips/response size. Update, reopen the page and compare an ordinary BLS/manual/water entry on LAN versus VPN. Barcode providers, imports and OCR can add separate wait time. [Performance measurements and diagnosis](PERFORMANCE.md).
 
 | Symptom | Check/action |
 | --- | --- |

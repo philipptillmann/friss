@@ -81,15 +81,15 @@ def install(app,db,auth,Entry):
 
     @app.get('/recent-ingredients',dependencies=[Depends(auth)])
     async def recent(limit:int=Query(default=100,ge=1,le=200)):
-        with db() as c: rows=c.execute('SELECT payload FROM entries ORDER BY rowid DESC').fetchall()
         result=[];seen=set()
-        for row in rows:
-            candidate=reusable(json.loads(row['payload']))
-            if not candidate: continue
-            key=identity(candidate['entry'])
-            if key in seen: continue
-            seen.add(key);result.append(candidate)
-            if len(result)==limit: break
+        with db() as c:
+            for row in c.execute('SELECT payload FROM entries ORDER BY rowid DESC'):
+                candidate=reusable(json.loads(row['payload']))
+                if not candidate: continue
+                key=identity(candidate['entry'])
+                if key in seen: continue
+                seen.add(key);result.append(candidate)
+                if len(result)==limit: break
         return result
 
     @app.get('/favorites',dependencies=[Depends(auth)])
