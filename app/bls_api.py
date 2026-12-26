@@ -32,10 +32,11 @@ def install(app,db,auth,normalize,Entry,process,commit):
     from .json_import import Item,Meal,Commit,MAX_BYTES
 
     @app.get('/bls/search',dependencies=[Depends(auth)])
-    async def search(q:str=Query(min_length=1,max_length=200),lang:Literal['de','en']='de',limit:int=Query(default=10,ge=1,le=100)):
-        foods=food_search.search(db,normalize,q,lang,limit)
+    async def search(q:str=Query(min_length=1,max_length=200),lang:Literal['de','en']='de',limit:int=Query(default=10,ge=1,le=100),offset:int=Query(default=0,ge=0)):
+        found=food_search.page(db,normalize,q,lang,limit,offset)
+        foods=found['results']
         with db() as c:count=c.execute('SELECT COUNT(*) FROM foods').fetchone()[0]
-        return {'query':q,'lang':lang,'database_count':count,'results':[
+        return {'query':q,'lang':lang,'database_count':count,**{key:found[key] for key in ('total','offset','next_offset')},'results':[
             {'bls_code':f['bls_code'],'name':f['display_name'],'name_de':f['name_de'],'name_en':f['name_en'],
              'quantity_unit':'g','nutrition_basis':'100g','synonym':f.get('synonym')}
             for f in foods]}

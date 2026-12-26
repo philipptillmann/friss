@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.50.2**
+**Für Version 1.50.3**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -79,6 +79,8 @@ Gib einen Lebensmittelnamen ein. Friss durchsucht die lokale **BLS-Datenbank**, 
 Wähle einen konkreten Treffer, gib die verzehrte Menge ein und speichere. Achte auf roh/gegart, Fettstufe und Zubereitung. Friss lernt, welchen Treffer du für einen Suchbegriff und eine Sprache auswählst. Die BLS-Suche findet auch Wortbestandteile: **Salz** kann **Speisesalz** vorschlagen. Exakte Namen und kürzere passende Bezeichnungen werden bevorzugt; gelernte Zuordnungen und eigene Synonyme behalten Vorrang.
 
 Lokale Treffer können vor den Online-Ergebnissen aus Open Food Facts erscheinen. Ist Open Food Facts nicht erreichbar, bleibt die lokale Suche verfügbar. Ein gefundener Datensatz muss nicht alle Nährwerte enthalten.
+
+Die Suche berücksichtigt den Suchtext an beliebiger Stelle im deutschen oder englischen BLS-Namen, z. B. **Salz → Speisesalz**. Unter den gemeinsamen Suchtreffern steht **BLS: … von … Treffern geladen**. Über **Weitere BLS-Treffer anzeigen** werden jeweils bis zu 30 weitere geladen, bis alle passenden BLS-Lebensmittel erreichbar sind. Die erste Seite enthält bis zu 15 BLS-Treffer; eine lange Liste bedeutet nicht, dass nur Namen mit diesem Anfang gefunden werden. Favoriten und gelernte Auswahl gelten auch für spätere Treffer. [Details und API](BLS_SEARCH.md).
 
 ### Erfassungsarten
 

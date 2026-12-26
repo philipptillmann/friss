@@ -1,9 +1,34 @@
 Object.assign(words.de,{unifiedSearch:'Lebensmittel und Rezepte suchen',unifiedLoading:'Weitere Produkte aus Open Food Facts werden gesucht …',unifiedOffline:'Lokale Treffer sind verfügbar. Open Food Facts: ',searchHome:'Suchen',searchFav:'Favorit'});
 Object.assign(words.en,{unifiedSearch:'Search foods and recipes',unifiedLoading:'Searching more products in Open Food Facts …',unifiedOffline:'Local results are available. Open Food Facts: ',searchHome:'Search',searchFav:'Favorite'});
+Object.assign(words.de,{blsSearchMore:'Weitere BLS-Treffer anzeigen',blsSearchCount:'BLS: {loaded} von {total} Treffern geladen · Suchtext an beliebiger Stelle im Namen',blsSearchLoading:'Weitere BLS-Treffer werden geladen …'});
+Object.assign(words.en,{blsSearchMore:'Show more BLS results',blsSearchCount:'BLS: {loaded} of {total} matches loaded · matches anywhere in the name',blsSearchLoading:'Loading more BLS results …'});
 (function(){
- let timer=null,sequence=0,shown=[],highlight=-1;
+ let timer=null,sequence=0,shown=[],highlight=-1,blsPage=null,extraBls=[],paging=false;
  const label=r=>sourceLabel(r.source,r.category);
- function invalidate(){sequence++;clearTimeout(timer);highlight=-1;shown=[];$('results').replaceChildren();$('unifiedSearchStatus').textContent='';}
+ function invalidate(){sequence++;clearTimeout(timer);highlight=-1;shown=[];blsPage=null;extraBls=[];paging=false;$('results').replaceChildren();$('unifiedSearchStatus').textContent='';renderBlsNavigation();}
+ function renderBlsNavigation(){
+  $('blsSearchCount').hidden=!blsPage;$('blsSearchMore').hidden=!blsPage||blsPage.next_offset===null;
+  $('blsSearchMore').disabled=paging;$('blsSearchMore').textContent=t(paging?'blsSearchLoading':'blsSearchMore');
+  $('blsSearchCount').textContent=blsPage?t('blsSearchCount').replace('{loaded}',blsPage.loaded).replace('{total}',blsPage.total):'';
+ }
+ function merge(first,second){const items=new Map(first.map(item=>[item.source+':'+item.id,item]));for(const item of second)if(!items.has(item.source+':'+item.id))items.set(item.source+':'+item.id,item);return Array.from(items.values());}
+ function receive(data,query,language){
+  if(data.bls&&!blsPage)blsPage={...data.bls,loaded:data.bls.next_offset??data.bls.total};
+  show(merge(data.results,extraBls),query,language);renderBlsNavigation();
+ }
+ $('blsSearchMore').onclick=async()=>{
+  if(paging||!blsPage||blsPage.next_offset===null)return;
+  const mine=sequence,query=$('search').value.trim(),language=lang,offset=blsPage.next_offset;
+  const valid=()=>mine===sequence&&language===lang&&!$('dashboard').hidden&&$('kind').value==='item';
+  paging=true;renderBlsNavigation();
+  try{
+   const data=await api('/search/bls?q='+encodeURIComponent(query)+'&lang='+language+'&offset='+offset+'&limit=30');if(!valid())return;
+   const previous=shown.length;extraBls=merge(extraBls,data.results);show(merge(shown,data.results),query,language);
+   blsPage={total:data.total,next_offset:data.next_offset,loaded:Math.min(data.offset+data.results.length,data.total)};
+   $('results').children[previous]?.scrollIntoView({block:'nearest'});
+  }catch(error){if(valid())message(error.message,true);}
+  finally{if(valid()){paging=false;renderBlsNavigation();}}
+ };
  async function learn(query,result,language){try{await api('/search/selections',{method:'POST',body:JSON.stringify({id:uuid(),query,lang:language,token:result.selection_token})});}catch(e){if(!$('dashboard').hidden)message(t('searchLearningError')+' '+e.message,true);}}
  function choose(result,query,language){
   invalidate();learn(query,result,language);reusedVia=null;
@@ -33,9 +58,9 @@ Object.assign(words.en,{unifiedSearch:'Search foods and recipes',unifiedLoading:
   const context='&include_recipes='+(!editing);
   let remoteDone=false;
   const valid=()=>mine===sequence&&language===lang&&!$('dashboard').hidden&&$('kind').value==='item';
-  api('/search?q='+encodeURIComponent(query)+'&lang='+language+'&remote=false'+context).then(data=>{if(valid()&&!remoteDone)show(data.results,query,language);}).catch(e=>{if(valid()&&!remoteDone)message(e.message,true);});
+  api('/search?q='+encodeURIComponent(query)+'&lang='+language+'&remote=false'+context).then(data=>{if(valid()&&!remoteDone)receive(data,query,language);}).catch(e=>{if(valid()&&!remoteDone)message(e.message,true);});
   if(query.length>=2){$('unifiedSearchStatus').textContent=t('unifiedLoading');timer=setTimeout(async()=>{try{
-   const data=await api('/search?q='+encodeURIComponent(query)+'&lang='+language+'&remote=true'+context);if(!valid())return;remoteDone=true;show(data.results,query,language);$('unifiedSearchStatus').textContent=data.warnings.length?t('unifiedOffline')+data.warnings.join(' '):'';
+   const data=await api('/search?q='+encodeURIComponent(query)+'&lang='+language+'&remote=true'+context);if(!valid())return;remoteDone=true;receive(data,query,language);$('unifiedSearchStatus').textContent=data.warnings.length?t('unifiedOffline')+data.warnings.join(' '):'';
   }catch(e){if(valid())$('unifiedSearchStatus').textContent=t('unifiedOffline')+e.message;}},650);}
  };
  $('search').onkeydown=event=>{

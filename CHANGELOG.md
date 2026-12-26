@@ -1,3 +1,11 @@
+## 1.50.3 — All BLS substring matches are reachable
+
+- Keep substring matching across normalized German/English names and expose the total match count in shared food/recipe capture.
+- Add **Show more BLS results** to load every ranked match in bounded pages, including long names hidden after the first 15 results. Late remote responses retain loaded pages; query/navigation/logout changes discard stale responses.
+- Preserve favorites, suggested amounts, explicit synonyms and query-bound learned selections on later pages. Other sources cannot suppress the initial BLS page.
+- Add authenticated `GET /search/bls` with signed selection tokens and pagination metadata; `/foods` and `/bls/search` accept optional `offset`, with totals/next offset in `/bls/search`. Existing default response shapes remain compatible with additive metadata.
+- Add API/browser regressions and English/German documentation.
+
 ## 1.50.2 — Delete recipes and drinks
 
 - Add confirmed Delete recipe / Delete drink actions in the shared editors and authenticated `DELETE /recipes/{id}`.

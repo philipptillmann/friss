@@ -49,6 +49,11 @@ class Selection(BaseModel):
     lang: Literal['de','en']='de'
     token: str=Field(min_length=1,max_length=20000)
 
+def bls_item(food):
+    return {'source':'bls','id':food['bls_code'],'label':food['display_name'],
+            'synonym':food.get('synonym'),'synonym_priority':food.get('synonym_priority',2)}
+
+
 def install(app,db,auth,normalize):
     @app.get('/food-amounts',dependencies=[Depends(auth)])
     async def amount(source:Literal['bls','off','manual'],id:str=Query(min_length=1,max_length=100)):
@@ -68,7 +73,8 @@ def install(app,db,auth,normalize):
         def add(item):
             key=(item['source'],item['id'])
             if key not in candidates:candidates[key]=item
-        for f in food_search.search(db,normalize,q,lang,15):add({'source':'bls','id':f['bls_code'],'label':f['display_name'],'synonym':f.get('synonym'),'synonym_priority':f.get('synonym_priority',2)})
+        bls=food_search.page(db,normalize,q,lang,15)
+        for f in bls['results']:add(bls_item(f))
         for f in own:
             bakery=f.get('source') or {}
             brand=bakery.get('bakery_name','') if bakery.get('provider')=='Bakery' else ''
@@ -101,8 +107,32 @@ def install(app,db,auth,normalize):
         amounts=last_quantities(db)
         for key,item in candidates.items():
             if not item.get('default_quantity') and key in amounts:item['default_quantity']=amounts[key]
-        results=sorted(candidates.values(),key=rank)[:60]
-        return {'results':[{**item,'favorite':bool(item.get('favorite')),'selection_token':sign(query,lang,item)} for item in results],'warnings':warnings}
+        ordered=sorted(candidates.values(),key=rank)
+        results=ordered[:60]
+        # Other sources must not silently hide members of the first BLS page.
+        first_page={f['bls_code'] for f in bls['results']}
+        results.extend(item for item in ordered[60:] if item['source']=='bls' and item['id'] in first_page)
+        results.sort(key=rank)
+        return {'results':[{**item,'favorite':bool(item.get('favorite')),'selection_token':sign(query,lang,item)} for item in results],
+                'warnings':warnings,'bls':{key:bls[key] for key in ('total','offset','next_offset')}}
+
+    @app.get('/search/bls',dependencies=[Depends(auth)])
+    async def more_bls(q:str=Query(min_length=1,max_length=80),lang:Literal['de','en']='de',
+                       offset:int=Query(default=0,ge=0),limit:int=Query(default=30,ge=1,le=100)):
+        query=food_search.term(q,normalize)
+        found=food_search.page(db,normalize,q,lang,limit,offset)
+        with db() as c:
+            favorites=[json.loads(row['payload']) for row in c.execute('SELECT payload FROM favorites')]
+        preferred={identity(f['entry']):f for f in favorites}
+        amounts=last_quantities(db);results=[]
+        for food in found['results']:
+            item=bls_item(food);key=('bls',item['id']);favorite=preferred.get(key)
+            item['favorite']=favorite is not None
+            quantity=(favorite['entry'].get('quantity') if favorite else None) or amounts.get(key)
+            if quantity:item['default_quantity']=quantity
+            results.append({**item,'selection_token':sign(query,lang,item)})
+        return {**found,'results':results}
+
 
     @app.post('/search/selections',dependencies=[Depends(auth)])
     async def selected(body:Selection):

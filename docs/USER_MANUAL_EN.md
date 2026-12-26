@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.50.2**
+**For version 1.50.3**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -79,6 +79,8 @@ Enter a food name. Friss searches the local **BLS** database, **Open Food Facts*
 Choose the actual result, enter the consumed amount and save. Match details such as raw/cooked, fat percentage and preparation. The search remembers which result you select for that search phrase and language. BLS search also matches word parts: searching **Salz** can suggest **Speisesalz**. Exact names and shorter matches are favored, while your learned choices and explicit synonyms retain priority.
 
 Local results can appear before online Open Food Facts results. If Open Food Facts is unavailable, local searching still works. A product's presence does not guarantee a complete nutrient profile.
+
+Search matches text anywhere in either German or English BLS names, e.g. **salt → table salt**. Below the shared results, **BLS: … of … matches loaded** shows the total. Use **Show more BLS results** to load up to 30 additional matches at a time until every matching BLS food is reachable. The initial page contains up to 15 BLS results; a long result list does not mean only names starting with the query match. Favorites and learned selections also work on later pages. [Details and API](BLS_SEARCH.md).
 
 ### Capture methods
 

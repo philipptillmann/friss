@@ -90,7 +90,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.50.2', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.50.3', lifespan=lifespan)
 app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
@@ -269,8 +269,8 @@ async def health():
     return {'status':'ok'}
 
 @app.get('/foods', dependencies=[Depends(auth)])
-async def foods(q: str = Query(min_length=1,max_length=200), lang: Literal['de','en']='de', limit:int=Query(default=20,ge=1,le=100)):
-    return food_search.search(db, normalize, q, lang, limit)
+async def foods(q: str = Query(min_length=1,max_length=200), lang: Literal['de','en']='de', limit:int=Query(default=20,ge=1,le=100), offset:int=Query(default=0,ge=0)):
+    return food_search.search(db, normalize, q, lang, limit, offset)
 
 @app.post('/entries', status_code=201, dependencies=[Depends(auth)])
 async def create(entry: Entry):

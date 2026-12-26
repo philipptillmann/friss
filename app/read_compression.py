@@ -2,7 +2,7 @@
 from starlette.middleware.gzip import GZipMiddleware
 
 READS = {'/entries', '/recipes', '/home-summary', '/recent-ingredients', '/manual-ingredients',
-         '/favorites', '/search', '/journal/entries', '/alcohol-summary', '/statistics', '/statistics/day'}
+         '/favorites', '/search', '/search/bls', '/journal/entries', '/alcohol-summary', '/statistics', '/statistics/day'}
 
 
 class ReadCompression:

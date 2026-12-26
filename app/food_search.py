@@ -27,7 +27,7 @@ def text_rank(name,query):
     # (Salzgebäck ...). Apply this before limiting candidates in either API.
     return (name!=query,len(name),not name.startswith(query))
 
-def search(db,normalize,q,lang,limit):
+def page(db,normalize,q,lang,limit,offset=0):
     query=term(q,normalize)
     if not query: raise HTTPException(422,'Search term required')
     with db() as c:
@@ -52,7 +52,12 @@ def search(db,normalize,q,lang,limit):
         priority=0 if alias and not alias[0][0] else 1 if alias else 2
         rank=(priority,-row['hits'],-row['last_selection'],*text_rank(name,query),name,row['code'])
         ranked.append((rank,{'display_name':food['name_'+lang],**food,'synonym':alias[1] if alias else None,'synonym_priority':priority}))
-    return [food for _,food in sorted(ranked,key=lambda pair:pair[0])[:limit]]
+    ordered=sorted(ranked,key=lambda pair:pair[0]);total=len(ordered)
+    return {'results':[food for _,food in ordered[offset:offset+limit]],'total':total,'offset':offset,
+            'next_offset':offset+limit if offset+limit<total else None}
+
+def search(db,normalize,q,lang,limit,offset=0):
+    return page(db,normalize,q,lang,limit,offset)['results']
 
 def install(app,db,auth,normalize):
     @app.post('/food-search/selections',dependencies=[Depends(auth)])
