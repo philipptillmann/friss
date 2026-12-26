@@ -1,11 +1,11 @@
-# Friss · Version 1.50.3
+# Friss · Version 1.51.0
 
 Self-hosted food and drink tracking for Debian/Docker, web browsers and iPhone Shortcuts. Includes BLS/Open Food Facts search, recipes, manual foods, statistics, JSON imports, backups and Apple Health export preparation.
 
 ## User manuals / Benutzerhandbücher
 
-- **[English user manual — current version 1.50.3](docs/USER_MANUAL_EN.md)**
-- **[Deutsches Benutzerhandbuch — aktuelle Version 1.50.3](docs/USER_MANUAL_DE.md)**
+- **[English user manual — current version 1.51.0](docs/USER_MANUAL_EN.md)**
+- **[Deutsches Benutzerhandbuch — aktuelle Version 1.51.0](docs/USER_MANUAL_DE.md)**
 
 The manuals describe current workflows. The sections below also preserve historical release notes and API setup examples; use the manuals when older instructions differ.
 Die Handbücher beschreiben die aktuellen Abläufe. Die folgenden Abschnitte enthalten auch historische Versionshinweise und API-Beispiele; bei abweichenden älteren Angaben gelten die Handbücher.
@@ -558,3 +558,7 @@ Select a saved definition under Recipes or Drinks and use **Delete recipe / Dele
 ### Complete BLS search results (v1.50.3)
 
 Shared food/recipe search matches text anywhere in the German/English name (e.g. Salz → Speisesalz). It now shows the total number of BLS matches and **Show more BLS results**, so longer matches beyond the first 15 remain reachable. Later selections retain favorites and teach the same query-specific ranking. [German/English guide and paginated APIs](docs/BLS_SEARCH.md).
+
+### BLS saved-recipe Shortcut API (v1.51.0)
+
+Search `GET /bls/search`, then send real BLS codes and grams to `POST /bls/recipes`. Friss validates optional exact names, calculates source nutrients and creates a saved recipe/drink atomically, with server IDs and unchanged-request retry protection. Recipes remain outside intake until consumed. [English/German guide, Shortcut steps, both AI prompts and request examples](docs/BLS_RECIPE_API.md).

@@ -1,3 +1,10 @@
+## 1.51.0 — BLS saved-recipe API for AI Shortcuts
+
+- Pair existing `GET /bls/search` with authenticated `POST /bls/recipes` to create saved recipes/drinks from BLS codes and positive grams, not AI nutrient estimates.
+- Validate all codes and optional exact German/English names before writes; preserve original message, timestamp and notes. Calculate canonical ingredient names/nutrients through normal BLS processing and integrate ordinary recipe editing, portions and version snapshots.
+- Generate recipe/ingredient IDs server-side and persist request receipts transactionally. Identical retries reuse the recipe without undoing edits; deleted recipes remain deleted. Add receipt table and backward-compatible ZIP backup/restore support.
+- Provide complete English/German guide, two model prompts, Shortcut actions and request examples; retain direct `/bls/meals` diary APIs.
+
 ## 1.50.3 — All BLS substring matches are reachable
 
 - Keep substring matching across normalized German/English names and expose the total match count in shared food/recipe capture.

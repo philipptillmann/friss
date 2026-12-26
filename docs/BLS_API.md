@@ -1,5 +1,7 @@
 # Mahlzeiten aus BLS-Lebensmitteln per API (ab 1.41.0)
 
+**Gespeicherte Rezepte statt Tagebucheinträge (ab v1.51.0):** Verwende nach derselben Suche `POST /bls/recipes`. [Zwei APIs, genaue Kurzbefehle-Aktionen, KI-Prompts und Beispiel](BLS_RECIPE_API.md).
+
 Neben `POST /json-import` für mitgelieferte KI-Nährwerte gibt es jetzt einen zweiten Weg: **BLS suchen → Codes und Gramm übergeben → Friss berechnet die Nährwerte**. Die KI muss keine Nährstofflisten erzeugen und keine BLS-IDs auswendig kennen. Die lokale BLS-Datenbank auf dem Server bleibt erforderlich.
 
 Alle Aufrufe verwenden denselben API-Schlüssel aus den Einstellungen:

@@ -64,6 +64,7 @@ async def lifespan(app):
         CREATE TABLE IF NOT EXISTS manual_ingredients(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS favorites(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS recipes(id TEXT PRIMARY KEY, payload TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS bls_recipe_requests(fingerprint TEXT PRIMARY KEY, recipe_id TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS recipe_versions(recipe_id TEXT NOT NULL,version INTEGER NOT NULL,fingerprint TEXT NOT NULL,payload TEXT NOT NULL,created_at TEXT NOT NULL,PRIMARY KEY(recipe_id,version));
         CREATE TABLE IF NOT EXISTS health_days(id TEXT PRIMARY KEY, day TEXT NOT NULL, timezone TEXT NOT NULL, payload TEXT NOT NULL, UNIQUE(day,timezone));
         CREATE TABLE IF NOT EXISTS entries(id TEXT PRIMARY KEY, fingerprint TEXT NOT NULL, payload TEXT NOT NULL);
@@ -90,7 +91,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.50.3', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.51.0', lifespan=lifespan)
 app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
@@ -951,3 +952,6 @@ recipe_versions.install(app,db,auth,load_recipe,recipe_details)
 
 from . import recipe_deletion
 recipe_deletion.install(app,db,auth)
+
+from . import bls_recipes
+bls_recipes.install(app,db,auth,Entry,process,recipe_details,lambda:DATA,Recipe)

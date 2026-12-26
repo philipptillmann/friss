@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.50.3**
+**Für Version 1.51.0**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -134,6 +134,9 @@ Die BAC-Berechnung verwendet protokollierten Alkohol, deine Körperparameter aus
 Die **gesamten Nährwerte und Alkoholgramm gehören im Tagebuch zum Starttag**. Das Ende verändert nur den BAC-Verlauf. Einzelne Schluckmuster kennt das Modell nicht. BAC bleibt eine Schätzung, kein Messwert und keine Grundlage für die Entscheidung, ob du fahren kannst.
 
 ## 6. Rezepte
+
+Für einen Kurzbefehl, der **ein gespeichertes Rezept aus echten BLS-Lebensmitteln anlegt**, `GET /bls/search` und anschließend `POST /bls/recipes` verwenden. Friss prüft Codes/optionale exakte Namen und berechnet die Nährwerte aus BLS. IDs entstehen auf dem Server; identische Wiederholungen erzeugen keine Duplikate und überschreiben keine späteren Änderungen. Anlegen bucht noch keinen Verzehr. [Genaue Kurzbefehle-Aktionen, KI-Prompts und API-Beispiele](BLS_RECIPE_API.md).
+
 
 Lege unter **Rezepte** ein Lebensmittelrezept mit Namen und Gesamt-Portionszahl an. Füge Zutaten mit den normalen Erfassungsarten hinzu. Prüfe, dass das gewünschte Rezept als Speicherziel gewählt ist. Zutaten zählen zum Rezept, nicht direkt zu heutigen Tageswerten oder Health.
 

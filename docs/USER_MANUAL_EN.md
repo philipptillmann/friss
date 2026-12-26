@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.50.3**
+**For version 1.51.0**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -134,6 +134,9 @@ The BAC calculation uses logged alcohol, your body parameters in Settings, absor
 The drink's **whole nutrient/alcohol amount belongs to the diary day of its start**. The finish only changes the BAC timing. The model cannot know individual sip patterns. BAC is an estimate, not a measurement or a basis for deciding whether it is safe to drive.
 
 ## 6. Recipes
+
+For a Shortcut that **creates a saved recipe from real BLS foods**, use `GET /bls/search` followed by `POST /bls/recipes`. Friss validates codes/optional exact names and calculates nutrition from BLS. IDs are generated on the server; identical retries do not duplicate or overwrite later edits. Creating the recipe does not log consumption. [Exact Shortcut actions, AI prompts and API examples](BLS_RECIPE_API.md).
+
 
 On **Recipes**, create a food recipe with a name and total number of portions. Add ingredients using the normal capture methods. Verify that the capture destination is the intended recipe. Ingredients contribute to the recipe, not directly to today's totals or Health.
 

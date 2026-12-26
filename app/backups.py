@@ -16,7 +16,7 @@ import zipfile
 from fastapi import Depends,HTTPException,Request,Response
 from fastapi.responses import JSONResponse
 
-TABLES=('barcode_bls_links','inbox_records','planning_records','food_synonyms','foods','search_selections','food_search_selections','preferences','button_images','manual_ingredients','favorites','recipes','recipe_versions','health_days','entries','json_import_batches')
+TABLES=('bls_recipe_requests','barcode_bls_links','inbox_records','planning_records','food_synonyms','foods','search_selections','food_search_selections','preferences','button_images','manual_ingredients','favorites','recipes','recipe_versions','health_days','entries','json_import_batches')
 ROOTS=('originals','bls')
 MAX_ZIP=128*1024*1024
 MAX_EXPANDED=512*1024*1024
@@ -101,6 +101,7 @@ def unpack(content,db):
             if 'inbox_records' not in doc['tables']:doc['tables']['inbox_records']=[]
             if 'barcode_bls_links' not in doc['tables']:doc['tables']['barcode_bls_links']=[]
             if 'recipe_versions' not in doc['tables']:doc['tables']['recipe_versions']=[]
+            if 'bls_recipe_requests' not in doc['tables']:doc['tables']['bls_recipe_requests']=[]
             if set(doc['tables'])!=set(TABLES):raise ValueError('Missing or unknown data tables')
             files=doc.get('files')
             if not isinstance(files,dict) or set(names)!={'backup.json',*files}:raise ValueError('Attachment manifest mismatch')
