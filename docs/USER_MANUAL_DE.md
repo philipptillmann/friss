@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.50.1**
+**Für Version 1.50.2**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -149,6 +149,12 @@ Klicke eine Zutatenzeile an, um Lebensmittel, Menge oder Zeitpunkt zu ändern. U
 Beispiel: Bei vier Portionen und 800 g fertigem Gesamtgewicht ergeben **eine Portion**, **0,25 des Rezepts** und **200 g** denselben Nährwertbeitrag.
 
 Das Gesamtgewicht bezeichnet das ganze fertige Gericht nach dem Kochen. Friss ersetzt es **nicht automatisch durch die Summe der Zutatengewichte**. Ohne Gesamtgewicht kannst du Portionen und Anteile buchen; Gramm-Verzehr benötigt dieses Gewicht. Portionsberechnung funktioniert ohne Gesamtgewicht. Eine geänderte Portionszahl teilt die vorhandenen Zutaten anders auf; sie vervielfacht nicht automatisch deren Mengen. Kochverluste werden nicht automatisch modelliert.
+
+### Ganze Rezepte und Getränke löschen
+
+Unter **Rezepte** beziehungsweise **Getränke** die gespeicherte Definition auswählen und **Rezept löschen** beziehungsweise **Getränk löschen** drücken. Die Sicherheitsabfrage nennt den Namen. Bei Bestätigung werden die Definition, ihre aktuellen Zutaten und verknüpfte Schnellwahltasten einschließlich ihrer Bilder entfernt. Abbrechen behält alles.
+
+Bereits gebuchte Portionen mit ihren Nährwerten und ihrem Health-Status, festgeschriebene Versionen, gespeicherte Verwendungen in anderen Rezepten und Essensplänen sowie Originaldateien bleiben erhalten. Ein bestehender Plan lässt sich weiter bearbeiten und als gegessen eintragen. Du entfernst damit kein bereits gegessenes Getränk aus dem Tagebuch; solche Einträge separat löschen. Für versehentlich gelöschte Arbeitsrezepte gibt es kein direktes Rückgängig; eine ältere ZIP-Sicherung kann den gesamten früheren Datenstand wiederherstellen. [Details und API](RECIPE_DELETION.md).
 
 ### Wasser-, Koffein- und Alkoholzusätze
 

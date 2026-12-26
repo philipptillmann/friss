@@ -26,6 +26,7 @@ function now(){const d=new Date();$('time').value=localDate(d)+'T'+String(d.getH
 function translate(){document.documentElement.lang=lang;$('lang').value=lang;document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));kindChange(false);renderRecipes();render();updatePageLabels();}
 async function api(path,options={}){const response=await fetch(path,{...options,headers:{...(options.body instanceof File?{'Content-Type':'image/jpeg'}:{'Content-Type':'application/json'}),...options.headers}});if(response.status===401){signout();throw Error(t('invalidKey'));}if(!response.ok){let detail;try{detail=(await response.json()).detail;}catch{}const error=Error(typeof detail==='string'?detail:JSON.stringify(detail)||`HTTP ${response.status}`);error.status=response.status;throw error;}return response.json();}
 function signout(){refreshSequence++;window.dispatchEvent(new Event('friss-logout'));key='';sessionStorage.removeItem('frissKey');rows=[];recipeRows=[];activeRecipe='';recipeDraft=null;intakeAttempt=null;selected=null;editing=null;attempt=null;$('entryForm').reset();$('results').replaceChildren();$('selected').textContent='';$('key').value='';$('dashboard').hidden=true;$('login').hidden=false;$('logout').hidden=true;now();}
+let recipeDeleteBusy=false,recipeDeleteGeneration=0;
 let refreshSequence=0;
 async function refresh(){
  const mine=++refreshSequence,day=$('day').value;
@@ -113,6 +114,7 @@ function renderRecipes(){
  $('recipeEditorTitle').setAttribute('data-i',recipeCategory()==='drink'?'drinkRecipes':'recipes');$('recipeEditorTitle').textContent=t(recipeCategory()==='drink'?'drinkRecipes':'recipes');
  $('recipeAmend').hidden=!activeRecipe;$('migrateRecipe').hidden=!activeRecipe;$('migrateRecipe').textContent=t(recipeCategory()==='drink'?'migrateFood':'migrateDrink');$('drinkDefinitionFields').hidden=recipeCategory()!=='drink';$('logDefinedDrink').hidden=recipeCategory()!=='drink'||!activeRecipe;
  $('duplicateRecipe').disabled=!activeRecipe||recipeDuplicateBusy;
+ $('deleteRecipe').hidden=!activeRecipe;$('deleteRecipe').disabled=recipeDeleteBusy;$('deleteRecipe').setAttribute('data-i',recipeCategory()==='drink'?'deleteDrink':'deleteRecipe');$('deleteRecipe').textContent=t(recipeCategory()==='drink'?'deleteDrink':'deleteRecipe');
  const r=recipeRows.find(r=>r.id===activeRecipe);$('recipeSourceLink').hidden=!r?.import_source?.url;if(r?.import_source?.url){$('recipeSourceLink').href=r.import_source.url;$('recipeSourceLink').textContent='Chefkoch';}$('recipeInfo').textContent=r?`${t('ingredients')}: ${r.ingredients.length} · ${t(r.status)} · ${formatNumber(r.servings)} ${t('portions')}`:'';
  if(recipePage()){$('entryPanel').hidden=!r;$('entriesPanel').hidden=!r;}
  if(typeof renderQuickRecipeChoices==='function')renderQuickRecipeChoices();
@@ -128,11 +130,32 @@ $('migrateRecipe').onclick=async()=>{
  try{const target=recipeCategory()==='food'?'drink':'food';const id=activeRecipe;await api('/recipes/'+id+'/category',{method:'PATCH',body:JSON.stringify({category:target})});await refresh();location.hash=target==='drink'?'alcohol':'recipes';showPage(target==='drink'?'alcohol':'recipes');activeRecipe=id;$('recipeSelect').value=id;chooseRecipe();message(t('saved'));}catch(e){message(e.message,true);}finally{button.disabled=false;}
 };
 $('logDefinedDrink').onclick=()=>{const id=activeRecipe;location.hash='meals';showPage('meals');$('kind').value='drink_recipe';kindChange();$('mealRecipe').value=id;$('mealRecipeUnit').value='portion';$('mealRecipeAmount').value=1;updateMealRecipeInfo();$('entryPanel').scrollIntoView({behavior:'smooth'});};
+// Delete working recipes/drinks; snapshots in the diary and plans are retained.
+Object.assign(words.de,{deleteRecipe:'Rezept löschen',deleteDrink:'Getränk löschen',confirmDeleteRecipe:'„{name}“ vollständig aus deinen Rezepten/Getränken löschen? Die Zutaten dieses Rezepts und verknüpfte Schnellwahltasten werden entfernt. Tagebucheinträge, Versionsstände und gespeicherte Verwendungen in anderen Rezepten und Essensplänen bleiben erhalten.',recipeDeleted:'Rezept / Getränk gelöscht.',recipeDeleteWait:'Bitte zuerst den laufenden Speichervorgang abschließen oder den unklaren Vorgang wiederholen.'});
+Object.assign(words.en,{deleteRecipe:'Delete recipe',deleteDrink:'Delete drink',confirmDeleteRecipe:'Delete “{name}” from your recipes/drinks? Its working ingredients and linked quick-add buttons will be removed. Diary entries, version history and saved uses in other recipes and meal plans are kept.',recipeDeleted:'Recipe / drink deleted.',recipeDeleteWait:'Please finish the current save or retry the uncertain operation first.'});
+$('deleteRecipe').onclick=async()=>{
+ const recipe=recipeRows.find(r=>r.id===activeRecipe);if(!recipe||recipeDeleteBusy)return;
+ if(attempt||recipeDuplicateBusy||recipeDuplicateAttempt||$('save').disabled||$('migrateRecipe').disabled||Array.from($('recipeForm').querySelectorAll('button')).some(b=>b.disabled)){message(t('recipeDeleteWait'),true);return;}
+ if(!confirm(t('confirmDeleteRecipe').replace('{name}',recipe.name)))return;
+ const generation=recipeDeleteGeneration,controls=Array.from(document.querySelectorAll('#recipeEditor input,#recipeEditor select,#recipeEditor textarea,#recipeEditor button,#recipeCaptureHost input,#recipeCaptureHost select,#recipeCaptureHost textarea,#recipeCaptureHost button')).map(element=>[element,element.disabled]);
+ recipeDeleteBusy=true;refreshSequence++;for(const [element] of controls)element.disabled=true;
+ try{
+  try{await api('/recipes/'+recipe.id,{method:'DELETE'});}catch(error){if(error.status!==404)throw error;}
+  if(generation!==recipeDeleteGeneration||$('dashboard').hidden)return;
+  recipeRows=recipeRows.filter(r=>r.id!==recipe.id);activeRecipe='';recipeDraft=null;intakeAttempt=null;selected=null;reset();$('recipeSelect').value='';chooseRecipe();
+  window.dispatchEvent(new Event('friss-recipes-deleted'));
+  await refresh();
+  if(generation===recipeDeleteGeneration&&!$('dashboard').hidden)message(t('recipeDeleted'));
+ }catch(error){if(generation===recipeDeleteGeneration&&!$('dashboard').hidden)message(error.message,true);}
+ finally{recipeDeleteBusy=false;for(const [element,disabled] of controls)element.disabled=disabled;if(!$('dashboard').hidden)renderRecipes();}
+};
+window.addEventListener('friss-logout',()=>{recipeDeleteGeneration++;});
 $('destination').parentElement.querySelector('label[for="destination"]').hidden=true;$('destination').hidden=true;
 function updatePageLabels(){ for(const [value,normal,nested] of [['recipe','eatRecipe','nestedFood'],['drink_recipe','drinkIntake','nestedDrink']])$('kind').querySelector('option[value="'+value+'"]').textContent=t(recipePage()?nested:normal); $('formTitle').textContent=editing?t('resolve'):recipePage()?t('ingredients'):t('add');$('listTitle').textContent=recipePage()?t('ingredients'):t('entries'); }
 function showPage(page){
  const detailId=page.startsWith('entry/')?page.slice(6):null;if(detailId)page='entry';
  if(!['home','meals','recipes','alcohol','settings','statistics','health','entry','favorites','manual','planner','inventory','shopping','inbox','journal','bakery'].includes(page))page='home';
+ if(recipeDeleteBusy){message(t('recipeDeleteWait'),true);return;}
  if(page!==currentPage&&attempt){message(t('retry'),true);return;}
  if(page!==currentPage&&editing)reset();
  if(page==='entry'&&currentPage!=='entry')window.entryReturnPage=currentPage==='journal'?'journal':null;

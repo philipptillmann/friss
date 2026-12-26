@@ -1,3 +1,10 @@
+## 1.50.2 — Delete recipes and drinks
+
+- Add confirmed Delete recipe / Delete drink actions in the shared editors and authenticated `DELETE /recipes/{id}`.
+- Atomically remove the working definition, its ingredient rows and linked quick-add buttons/images. Retain logged meals, Health states, immutable archives, nested/plan snapshots and original files.
+- Reset the editor, invalidate pending search results and refresh selectors/settings. Existing plans retain a saved-recipe option for editing after deletion; backups retain deleted definitions’ archived history.
+- Add lifecycle, backup and confirmation/failure/session regressions; document German/English workflows.
+
 ## 1.50.1 — Faster save refresh
 
 - Use indexed recipe ingredient, selected-day and alcohol reads instead of repeatedly decoding the entire diary; reuse recipe-list connections and stream recent-food iteration.

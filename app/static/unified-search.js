@@ -47,6 +47,7 @@ Object.assign(words.en,{unifiedSearch:'Search foods and recipes',unifiedLoading:
  function enter(mode){if(attempt||editing){message(t('reusePending'),true);return false;}location.hash='meals';showPage('meals');$('kind').value=mode;kindChange();return true;}
  $('homeSearch').onclick=()=>{if(enter('item')){$('entryPanel').scrollIntoView({behavior:'smooth',block:'start'});$('search').focus();}};
  $('homeBarcode').onclick=()=>{if(enter('barcode'))$('barcodeButton').click();};
+ window.addEventListener('friss-recipes-deleted',invalidate);
  $('kind').addEventListener('change',invalidate);window.addEventListener('friss-page',invalidate);window.addEventListener('friss-logout',invalidate);
  new MutationObserver(()=>{invalidate();$('homeSearch').setAttribute('aria-label',t('searchHome'));$('homeBarcode').setAttribute('aria-label',t('scanBarcode'));}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  translate();

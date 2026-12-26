@@ -1,11 +1,11 @@
-# Friss · Version 1.50.1
+# Friss · Version 1.50.2
 
 Self-hosted food and drink tracking for Debian/Docker, web browsers and iPhone Shortcuts. Includes BLS/Open Food Facts search, recipes, manual foods, statistics, JSON imports, backups and Apple Health export preparation.
 
 ## User manuals / Benutzerhandbücher
 
-- **[English user manual — current version 1.50.1](docs/USER_MANUAL_EN.md)**
-- **[Deutsches Benutzerhandbuch — aktuelle Version 1.50.1](docs/USER_MANUAL_DE.md)**
+- **[English user manual — current version 1.50.2](docs/USER_MANUAL_EN.md)**
+- **[Deutsches Benutzerhandbuch — aktuelle Version 1.50.2](docs/USER_MANUAL_DE.md)**
 
 The manuals describe current workflows. The sections below also preserve historical release notes and API setup examples; use the manuals when older instructions differ.
 Die Handbücher beschreiben die aktuellen Abläufe. Die folgenden Abschnitte enthalten auch historische Versionshinweise und API-Beispiele; bei abweichenden älteren Angaben gelten die Handbücher.
@@ -550,3 +550,7 @@ The first logged meal freezes its complete recipe/drink version. Later ingredien
 ### Faster save refresh (v1.50.1)
 
 Indexed recipe/day/alcohol reads avoid repeatedly decoding the whole diary after saves. The dashboard requests smaller recipe responses, starts independent reads together and uses gzip for large JSON transfers. Late responses are guarded; persistence, exact timestamps, BAC history and recipe snapshots are preserved. [Benchmarks and troubleshooting](docs/PERFORMANCE.md).
+
+### Delete recipes and drinks (v1.50.2)
+
+Select a saved definition under Recipes or Drinks and use **Delete recipe / Delete drink**, then confirm. Its working ingredients and linked quick-add buttons/images are removed together; logged meals, immutable versions, existing nested/planned snapshots and original files are kept. Deleting a recipe does not delete its logged portions. [German/English details and API](docs/RECIPE_DELETION.md).

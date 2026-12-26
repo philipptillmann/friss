@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.50.1**
+**For version 1.50.2**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -149,6 +149,12 @@ Click an ingredient row to edit its amount, food or time. An unresolved food or 
 Example: a recipe with four portions and a finished weight of 800 g gives the same contribution for **one portion**, **0.25 of the recipe**, or **200 g**.
 
 The finished weight means the whole prepared dish after cooking. Friss does **not** automatically substitute the sum of ingredient weights. Without a finished weight, use portions or fractions; gram consumption requires that weight. Portion calculations do not need it. Changing portion count divides the existing ingredients differently; it does not multiply all ingredient quantities. Cooking losses are not automatically modeled.
+
+### Delete complete recipes and drinks
+
+Under **Recipes** or **Drinks**, select a saved definition, then press **Delete recipe** or **Delete drink**. The confirmation names the definition. Confirming removes it, its current working ingredients and linked quick-add buttons including their images. Cancel keeps everything.
+
+Logged portions with their nutrients/Health status, frozen versions, saved uses in other recipes and meal plans, and original files remain. Existing plans can still be edited and marked eaten. To remove an already consumed drink from intake, delete its diary entry separately. There is no direct undo for working definitions; restoring an older ZIP backup replaces the entire dataset with that earlier state. [Details and API](RECIPE_DELETION.md).
 
 ### Water, caffeine and alcohol additions
 

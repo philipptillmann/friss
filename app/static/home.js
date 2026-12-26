@@ -71,6 +71,7 @@ async function loadHome(){
  homeState=summary;
  if(preferencesAtStart===preferencesGeneration&&(!homePreferences||preferences.version>=homePreferences.version))homePreferences=preferences;
  renderHome();renderButtonChoices();
+ if(buttonEdit&&!homePreferences?.buttons.some(b=>b.id===buttonEdit)){$('quickSelect').value='';editQuick();}
  if(homePreferences&&!settingsInitialized){$('missingValuesZero').checked=!!homePreferences.missing_nutrients_as_zero;const p=homePreferences.bac;$('profileMass').value=p?.mass_kg||'';$('profileDistribution').value=p?.distribution||'';$('profileElimination').value=p?.elimination_percent_per_hour??'';$('profileAbsorption').value=p?.absorption_per_hour||'';for(const [key,[id]] of Object.entries(goalFields))$(id).value=homePreferences.goals?.[key]??'';settingsInitialized=true;}
 }
 async function addCustomQuick(b,button){if(button.disabled)return;button.disabled=true;try{customAttempts[b.id]??={id:uuid(),timestamp:new Date().toISOString()};await api('/quick-buttons/'+b.id+'/intake',{method:'POST',body:JSON.stringify(customAttempts[b.id])});delete customAttempts[b.id];$('day').value=localDate(new Date());await refresh();message(t('saved'));}catch(e){message(t('retryQuick')+' '+e.message,true);}finally{button.disabled=false;}}

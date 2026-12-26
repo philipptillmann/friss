@@ -90,7 +90,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.50.1', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.50.2', lifespan=lifespan)
 app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
@@ -948,3 +948,6 @@ from . import bakery
 bakery.install(app,db,auth)
 
 recipe_versions.install(app,db,auth,load_recipe,recipe_details)
+
+from . import recipe_deletion
+recipe_deletion.install(app,db,auth)
