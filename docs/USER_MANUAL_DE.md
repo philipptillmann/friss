@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.51.0**
+**Für Version 1.52.0**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -98,6 +98,10 @@ Die Suche berücksichtigt den Suchtext an beliebiger Stelle im deutschen oder en
 Die Barcode-Kamera arbeitet mit einem Foto, nicht mit einem durchgehenden Live-Scanner. Ein Scan allein bucht nichts. Bei Erkennungsproblemen schärfer fotografieren oder die Ziffern manuell eingeben.
 
 Bei der normalen Erfassung darf die Menge zunächst leer bleiben. Der Eintrag bleibt zur Nachbearbeitung erhalten. Die BLS-Stapel-API verlangt dagegen eine positive Grammmenge.
+
+### Direktes JSON mit exakten BLS-Namen
+
+Unter **Mahlzeiten → BLS-Namen direkt als JSON importieren** `{"entries":[{"timestamp":"2027-01-01T12:30:00+01:00","grams":150,"bls_name":"EXAKTER BLS-NAME"}]}` einfügen/hochladen. Eindeutige exakte deutsche/englische Namen werden direkt gespeichert. Unbekannte/mehrdeutige Namen bleiben mit Zeit und Menge sowie **!** neben dem BLS-Tag erhalten; Eintrag zur Korrektur öffnen. Keine geratenen Nährwerte und kein automatisches Schreiben nach Health. Jede Zeile hat ihre eigene Zeit, auch über mehrere Tage. [Vollständige Vorlage, Zuordnung und API](BLS_NAME_IMPORT.md).
 
 ## 4. Eintragsdetails, Korrekturen und Kopieren
 

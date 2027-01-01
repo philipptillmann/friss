@@ -1,11 +1,11 @@
-# Friss · Version 1.51.0
+# Friss · Version 1.52.0
 
 Self-hosted food and drink tracking for Debian/Docker, web browsers and iPhone Shortcuts. Includes BLS/Open Food Facts search, recipes, manual foods, statistics, JSON imports, backups and Apple Health export preparation.
 
 ## User manuals / Benutzerhandbücher
 
-- **[English user manual — current version 1.51.0](docs/USER_MANUAL_EN.md)**
-- **[Deutsches Benutzerhandbuch — aktuelle Version 1.51.0](docs/USER_MANUAL_DE.md)**
+- **[English user manual — current version 1.52.0](docs/USER_MANUAL_EN.md)**
+- **[Deutsches Benutzerhandbuch — aktuelle Version 1.52.0](docs/USER_MANUAL_DE.md)**
 
 The manuals describe current workflows. The sections below also preserve historical release notes and API setup examples; use the manuals when older instructions differ.
 Die Handbücher beschreiben die aktuellen Abläufe. Die folgenden Abschnitte enthalten auch historische Versionshinweise und API-Beispiele; bei abweichenden älteren Angaben gelten die Handbücher.
@@ -562,3 +562,7 @@ Shared food/recipe search matches text anywhere in the German/English name (e.g.
 ### BLS saved-recipe Shortcut API (v1.51.0)
 
 Search `GET /bls/search`, then send real BLS codes and grams to `POST /bls/recipes`. Friss validates optional exact names, calculates source nutrients and creates a saved recipe/drink atomically, with server IDs and unchanged-request retry protection. Recipes remain outside intake until consumed. [English/German guide, Shortcut steps, both AI prompts and request examples](docs/BLS_RECIPE_API.md).
+
+### Direct BLS-name diary JSON (v1.52.0)
+
+Meals accepts a pasted/uploaded batch containing only each entry’s timestamp, grams and exact German/English BLS name. Unique names save directly; unknown/ambiguous names retain time/amount with a red ! for correction. Includes template/copy/download, authenticated `POST /bls/name-import`, atomic validation and retry-safe receipts. [Template, behavior and API in English/German](docs/BLS_NAME_IMPORT.md).

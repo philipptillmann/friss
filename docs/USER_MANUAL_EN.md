@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.51.0**
+**For version 1.52.0**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -98,6 +98,10 @@ Search matches text anywhere in either German or English BLS names, e.g. **salt 
 The barcode camera flow uses a photograph rather than a continuous live scanner. A scan alone does not book a meal. If the code cannot be read, try a sharper photograph or enter its digits manually.
 
 An amount may initially be left empty in normal capture. The entry remains for review and can be completed later. This is different from the BLS batch API, which requires a positive gram amount.
+
+### Direct JSON by exact BLS name
+
+Under **Meals → Import exact BLS names from JSON**, paste/upload `{"entries":[{"timestamp":"2027-01-01T12:30:00+01:00","grams":150,"bls_name":"EXACT BLS NAME"}]}`. Unique exact German/English names save directly. Unknown/ambiguous names retain their time/amount with **!** beside the BLS tag; open the entry to correct its food. No nutrient guesses or automatic Health writes. Each row has its own time; the import supports multiple days. [Complete template, matching rules and API](BLS_NAME_IMPORT.md).
 
 ## 4. Entry details, corrections and copying
 

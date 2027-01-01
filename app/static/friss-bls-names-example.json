@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "timestamp": "2027-01-01T12:30:00+01:00",
+      "grams": 150,
+      "bls_name": "EXACT BLS NAME 1"
+    },
+    {
+      "timestamp": "2027-01-01T12:35:00+01:00",
+      "grams": 2,
+      "bls_name": "EXACT BLS NAME 2"
+    }
+  ]
+}

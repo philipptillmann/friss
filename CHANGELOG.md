@@ -1,3 +1,11 @@
+## 1.52.0 — Direct diary JSON by exact BLS names
+
+- Add Meals paste/upload import with only timestamp, grams and BLS name per entry; include current-time insert/copy and downloadable JSON template.
+- Authenticated `POST /bls/name-import` matches unique exact installed German/English names with Unicode/case/surrounding whitespace normalization; no partial, synonym or fuzzy guesses. Calculate matched entries from BLS; retain unknown/ambiguous entries without nutrients and with times/amounts intact.
+- Show a red ! next to the BLS source tag in Meals, Journal, daily audit and details. Existing correction flow clears the warning after selecting a valid BLS food; preserve exact imported instants when correcting identity without a time edit. Zero-fill cannot resolve unknown identity.
+- Validate/write batches atomically, archive original JSON, replay completed retries without undoing corrections/deletions, and retain data/receipts through existing ZIP backups. Guard stale uploads/session responses, double submits and confirmed-save refresh failures. Existing import/recipe APIs remain compatible.
+- Add backend/UI/browser regressions and English/German documentation.
+
 ## 1.51.0 — BLS saved-recipe API for AI Shortcuts
 
 - Pair existing `GET /bls/search` with authenticated `POST /bls/recipes` to create saved recipes/drinks from BLS codes and positive grams, not AI nutrient estimates.

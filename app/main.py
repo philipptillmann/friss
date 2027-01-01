@@ -91,7 +91,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.51.0', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.52.0', lifespan=lifespan)
 app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
@@ -152,6 +152,9 @@ def save_entry(e):
 async def process(e, reuse_off=False, prefer_manual=True):
     e.update(status='needs_review', reason='Food or quantity unresolved', nutrients={}, warnings=[])
     e.pop('ethanol_g',None)
+    if e.get('bls_name_import',{}).get('match_status') in ('not_found','ambiguous') and not e.get('bls_code'):
+        e['reason']='Exact BLS name needs a confirmed food selection'
+        return
     q = e.get('quantity')
     if e['type']=='barcode_bls' and not e.get('bls_code'):
         with db() as c:e['bls_code']=barcode_bls.lookup(c,e['barcode'],required=True)['bls_code']
@@ -955,3 +958,6 @@ recipe_deletion.install(app,db,auth)
 
 from . import bls_recipes
 bls_recipes.install(app,db,auth,Entry,process,recipe_details,lambda:DATA,Recipe)
+
+from . import bls_name_import
+bls_name_import.install(app,db,auth,Entry,process,lambda:DATA)
