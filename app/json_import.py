@@ -193,6 +193,7 @@ def install(app,db,auth,Entry,process,data_dir,normalize):
         if old:
             if old['fingerprint']!=fingerprint:raise HTTPException(409,'Import ID already used with different content')
             saved=json.loads(old['payload'])
+            if saved['status']=='undone':raise HTTPException(409,'This import was undone; it cannot be replayed')
             if saved['status']=='completed':return saved
             if old['lease']>time.time():raise HTTPException(409,'Import is already being processed; retry shortly')
         prepared=[]
@@ -224,6 +225,7 @@ def install(app,db,auth,Entry,process,data_dir,normalize):
             if old:
                 if old['fingerprint']!=fingerprint:raise HTTPException(409,'Import ID already used with different content')
                 saved=json.loads(old['payload'])
+                if saved['status']=='undone':raise HTTPException(409,'This import was undone; it cannot be replayed')
                 if saved['status']=='completed':return saved
                 if old['lease']>time.time():raise HTTPException(409,'Import is already being processed; retry shortly')
             c.execute('INSERT OR REPLACE INTO json_import_batches VALUES(?,?,?,?,?)',(str(body.id),fingerprint,json.dumps({'id':str(body.id),'status':'processing'}),token,time.time()+120))

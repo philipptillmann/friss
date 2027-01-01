@@ -1,6 +1,6 @@
 # Friss user manual
 
-**For version 1.52.0**
+**For version 1.53.0**
 [Deutsches Handbuch](USER_MANUAL_DE.md) · [Project overview](../README.md)
 
 Friss is a self-hosted food and drink diary. Your server stores entries, original inputs, recipes and nutrient data. You can use the browser on a computer or add the site to your iPhone Home Screen. It is a web app, not a native iPhone app. Apple Health writes require a separate iPhone Shortcut.
@@ -102,6 +102,12 @@ An amount may initially be left empty in normal capture. The entry remains for r
 ### Direct JSON by exact BLS name
 
 Under **Meals → Import exact BLS names from JSON**, paste/upload `{"entries":[{"timestamp":"2027-01-01T12:30:00+01:00","grams":150,"bls_name":"EXACT BLS NAME"}]}`. Unique exact German/English names save directly. Unknown/ambiguous names retain their time/amount with **!** beside the BLS tag; open the entry to correct its food. No nutrient guesses or automatic Health writes. Each row has its own time; the import supports multiple days. [Complete template, matching rules and API](BLS_NAME_IMPORT.md).
+
+### Import a recipe and log intake together
+
+**Meals → Import recipe and intake from JSON** accepts recipe metadata, whole-recipe BLS ingredient amounts and a separate `intake` amount/unit/time. It saves the editable recipe and one scaled recipe diary entry together. Unknown references remain with **!**; fix ingredients and use **Save and correct previously logged entries** to complete pending intake. [Complete JSON template and API](RECIPE_INTAKE_IMPORT.md).
+
+**Undo import** on a result, or **Import history and undo** under Meals, previews affected records before removal. Edited/reused recipe definitions and unrelated later records are kept; exported Health values require separate iPhone correction. An undone import cannot be replayed. [Undo behavior and API](IMPORT_UNDO.md).
 
 ## 4. Entry details, corrections and copying
 

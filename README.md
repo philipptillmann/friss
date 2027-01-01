@@ -1,11 +1,11 @@
-# Friss · Version 1.52.0
+# Friss · Version 1.53.0
 
 Self-hosted food and drink tracking for Debian/Docker, web browsers and iPhone Shortcuts. Includes BLS/Open Food Facts search, recipes, manual foods, statistics, JSON imports, backups and Apple Health export preparation.
 
 ## User manuals / Benutzerhandbücher
 
-- **[English user manual — current version 1.52.0](docs/USER_MANUAL_EN.md)**
-- **[Deutsches Benutzerhandbuch — aktuelle Version 1.52.0](docs/USER_MANUAL_DE.md)**
+- **[English user manual — current version 1.53.0](docs/USER_MANUAL_EN.md)**
+- **[Deutsches Benutzerhandbuch — aktuelle Version 1.53.0](docs/USER_MANUAL_DE.md)**
 
 The manuals describe current workflows. The sections below also preserve historical release notes and API setup examples; use the manuals when older instructions differ.
 Die Handbücher beschreiben die aktuellen Abläufe. Die folgenden Abschnitte enthalten auch historische Versionshinweise und API-Beispiele; bei abweichenden älteren Angaben gelten die Handbücher.
@@ -566,3 +566,9 @@ Search `GET /bls/search`, then send real BLS codes and grams to `POST /bls/recip
 ### Direct BLS-name diary JSON (v1.52.0)
 
 Meals accepts a pasted/uploaded batch containing only each entry’s timestamp, grams and exact German/English BLS name. Unique names save directly; unknown/ambiguous names retain time/amount with a red ! for correction. Includes template/copy/download, authenticated `POST /bls/name-import`, atomic validation and retry-safe receipts. [Template, behavior and API in English/German](docs/BLS_NAME_IMPORT.md).
+
+### Complete recipe + intake JSON and undo (v1.53.0)
+
+Meals can paste/upload one JSON containing recipe metadata, BLS ingredient names/codes and the consumed amount/time. It atomically creates the editable recipe and one correctly scaled recipe diary entry with a frozen version; unresolved references remain pending with ! for explicit correction. [Template, portions, warning workflow and API](docs/RECIPE_INTAKE_IMPORT.md).
+
+**Undo import** and paginated **Import history and undo** preview affected records before removal. Unchanged unused imported recipes can be removed with their intake; edited/reused recipes and unrelated later records remain. Undone requests cannot recreate data. [Scope, Health handling and API](docs/IMPORT_UNDO.md).

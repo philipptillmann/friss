@@ -1,0 +1,52 @@
+Object.assign(words.en,{importHistory:'Import history and undo',importUndo:'Undo import',importUndone:'Import removed',importUndoTitle:'Review import removal',importUndoConfirm:'Remove this import',importUndoLoading:'Loading import preview …',importUndoWorking:'Removing import …',importUndoEmpty:'No completed imports yet.',importUndoEntries:'Diary entries',importUndoIngredients:'Recipe ingredients',importUndoButtons:'Linked quick-add buttons',importUndoRecipeDelete:'The unchanged recipe will also be removed.',importUndoRecipeKeep:'The recipe will be kept because it was edited or used elsewhere.',importUndoSnapshots:'Other meals and plans keep their saved snapshots. Original files and version archives are retained.',importUndoHealth:'Values already exported to Apple Health must be removed or corrected there separately.',importUndoClaim:'Health export is in progress. Finish or release it, then reload this preview.',importUndoPreview:'Reload preview',importUndoNotAvailable:'No removable records remain for this import.',importUndoUnknownTime:'Time unavailable',importUndoGeneric:'JSON / BLS meal import',importUndoNames:'BLS name import',importUndoBundle:'Recipe and intake import',importUndoSkipped:'Some records no longer belong to this import and will be kept.',importUndoIngredientsHint:'Removing imported ingredients changes the working recipe. Previously logged recipe portions retain their snapshots.'});
+Object.assign(words.de,{importHistory:'Importverlauf und Rückgängig',importUndo:'Import rückgängig machen',importUndone:'Import entfernt',importUndoTitle:'Entfernung des Imports prüfen',importUndoConfirm:'Diesen Import entfernen',importUndoLoading:'Importvorschau wird geladen …',importUndoWorking:'Import wird entfernt …',importUndoEmpty:'Noch keine abgeschlossenen Importe.',importUndoEntries:'Tagebucheinträge',importUndoIngredients:'Rezeptzutaten',importUndoButtons:'Verknüpfte Schnellwahltasten',importUndoRecipeDelete:'Das unveränderte Rezept wird ebenfalls entfernt.',importUndoRecipeKeep:'Das Rezept bleibt erhalten, weil es bearbeitet oder anderweitig verwendet wurde.',importUndoSnapshots:'Andere Mahlzeiten und Pläne behalten ihre gespeicherten Stände. Originaldateien und Versionsarchive bleiben erhalten.',importUndoHealth:'Bereits nach Apple Health exportierte Werte dort separat entfernen oder korrigieren.',importUndoClaim:'Health-Export läuft. Zuerst abschließen oder freigeben, dann diese Vorschau neu laden.',importUndoPreview:'Vorschau neu laden',importUndoNotAvailable:'Für diesen Import sind keine entfernbaren Datensätze mehr vorhanden.',importUndoUnknownTime:'Zeitpunkt nicht verfügbar',importUndoGeneric:'JSON- / BLS-Mahlzeitenimport',importUndoNames:'BLS-Namenimport',importUndoBundle:'Rezept- und Verzehrimport',importUndoSkipped:'Einige Datensätze gehören nicht mehr zu diesem Import und bleiben erhalten.',importUndoIngredientsHint:'Importierte Zutaten werden aus dem Arbeitsrezept entfernt. Bereits gebuchte Portionen behalten ihre Momentaufnahme.'});
+let showImportUndo;
+(function(){
+ let session=0,historyGeneration=0,previewGeneration=0,offset=0,next=null,current=null,preview=null,busy=false;
+ const recent={};
+ function markUndone(id){for(const [key,value] of Object.entries(recent))if(value===id){$(key).hidden=true;const prefix=key==='recipeLogUndo'?'recipeLog':'blsName';$(prefix+'Results').replaceChildren();$(prefix+'Status').textContent=t('importUndone');}}
+ const dialog=document.createElement('dialog');dialog.id='importUndoDialog';dialog.setAttribute('aria-labelledby','importUndoHeading');dialog.innerHTML='<div class="sectionTitle"><h2 id="importUndoHeading" data-i="importUndoTitle"></h2><button id="importUndoClose" type="button" data-i="closeContributors"></button></div><p id="importUndoStatus" class="note" role="status"></p><div id="importUndoSummary"></div><div id="importUndoRecords"></div><div class="bacActions"><button id="importUndoReload" type="button" data-i="importUndoPreview"></button><button id="importUndoConfirm" type="button" class="danger" data-i="importUndoConfirm" disabled></button></div>';$('dashboard').append(dialog);
+ function close(){previewGeneration++;current=null;preview=null;if(dialog.open)dialog.close();$('importUndoRecords').replaceChildren();$('importUndoSummary').replaceChildren();$('importUndoStatus').textContent='';}
+ $('importUndoClose').onclick=close;dialog.addEventListener('cancel',()=>{previewGeneration++;current=null;preview=null;});
+ function note(text){const p=document.createElement('p');p.className='note';p.textContent=text;return p;}
+ function renderPreview(){
+  $('importUndoSummary').replaceChildren();$('importUndoRecords').replaceChildren();$('importUndoConfirm').disabled=busy||!preview||preview.status==='undone'||!preview.can_undo;
+  if(!preview)return;
+  if(preview.status==='undone'){$('importUndoStatus').textContent=t('importUndone');return;}
+  for(const [key,label] of [['diary_count','importUndoEntries'],['ingredient_count','importUndoIngredients'],['removed_buttons','importUndoButtons']])$('importUndoSummary').append(note(t(label)+': '+preview[key]));
+  if(preview.recipe_action==='delete')$('importUndoSummary').append(note(t('importUndoRecipeDelete')+' '+(preview.recipe_name||'')));
+  if(preview.recipe_action==='keep')$('importUndoSummary').append(note(t('importUndoRecipeKeep')+' '+(preview.recipe_name||'')));
+  if(preview.health_correction_required)$('importUndoSummary').append(note(t('importUndoHealth')));
+  if(preview.active_health_claim)$('importUndoSummary').append(note(t('importUndoClaim')));
+  if(preview.ingredient_count&&preview.recipe_action!=='delete')$('importUndoSummary').append(note(t('importUndoIngredientsHint')));
+  if(preview.skipped_entries)$('importUndoSummary').append(note(t('importUndoSkipped')));
+  $('importUndoSummary').append(note(t('importUndoSnapshots')));
+  for(const e of preview.entries)$('importUndoRecords').append(note(e.name+' · '+new Date(e.timestamp).toLocaleString(lang)+(e.quantity?' · '+formatNumber(e.quantity.value)+' '+e.quantity.unit:'')));
+ }
+ showImportUndo=async id=>{
+  if(busy||$('dashboard').hidden)return;const mine=++previewGeneration,s=session;current=id;preview=null;$('importUndoStatus').textContent=t('importUndoLoading');renderPreview();if(!dialog.open)dialog.showModal();
+  try{const data=await api('/imports/'+id+'/undo-preview');if(mine!==previewGeneration||s!==session||$('dashboard').hidden)return;preview=data;$('importUndoStatus').textContent='';renderPreview();if(data.status==='undone'){markUndone(id);try{await refresh();load();}catch(error){if(s===session)message(t('importUndone')+' '+t('loadError')+' '+error.message,true);}}}catch(error){if(mine===previewGeneration&&s===session)$('importUndoStatus').textContent=error.message;}
+ };
+ $('importUndoReload').onclick=()=>current?showImportUndo(current):null;
+ $('importUndoConfirm').onclick=async()=>{
+  if(busy||!preview||preview.status!=='completed'||!preview.can_undo)return;const id=current,token=preview.token,s=session;let removed=false;busy=true;renderPreview();$('importUndoStatus').textContent=t('importUndoWorking');
+  try{
+   const result=await api('/imports/'+id+'/undo',{method:'POST',body:JSON.stringify({token})});if(s!==session||$('dashboard').hidden)return;removed=true;close();
+   markUndone(id);
+   await refresh();await load();message(t('importUndone')+(result.health_correction_required?' '+t('importUndoHealth'):''));
+  }catch(error){if(s===session&&!$('dashboard').hidden){if(removed)message(t('importUndone')+' '+t('loadError')+' '+error.message,true);else{preview=null;renderPreview();$('importUndoStatus').textContent=error.message;}}}
+  finally{if(s===session){busy=false;renderPreview();}}
+ };
+ async function load(){
+  if(!$('importHistory').open||$('dashboard').hidden)return;const mine=++historyGeneration,s=session;$('importHistoryStatus').textContent=t('loading');$('importHistoryPrevious').disabled=true;$('importHistoryNext').disabled=true;
+  try{const data=await api('/imports?limit=20&offset='+offset);if(mine!==historyGeneration||s!==session||$('dashboard').hidden)return;next=data.next_offset;$('importHistoryList').replaceChildren();$('importHistoryStatus').textContent=String(data.total);
+   for(const item of data.imports){const row=document.createElement('div');row.className='entry';const text=document.createElement('p');const kind=item.kind==='recipe_intake_import'?'importUndoBundle':item.kind==='bls_name_import'?'importUndoNames':'importUndoGeneric';text.textContent=(item.name||t(kind))+' · '+(item.timestamp?new Date(item.timestamp).toLocaleString(lang):t('importUndoUnknownTime'))+' · '+item.count+' · '+item.id.slice(0,8);const b=document.createElement('button');b.type='button';b.className='danger';b.textContent=t(item.status==='undone'?'importUndone':'importUndo');b.disabled=item.status==='undone';b.onclick=()=>showImportUndo(item.id);row.append(text,b);$('importHistoryList').append(row);}if(!data.imports.length)$('importHistoryList').textContent=t('importUndoEmpty');
+   $('importHistoryPrevious').disabled=offset===0;$('importHistoryNext').disabled=next===null;
+  }catch(error){if(mine===historyGeneration&&s===session)$('importHistoryStatus').textContent=error.message;}
+ }
+ $('importHistory').addEventListener('toggle',()=>{historyGeneration++;if($('importHistory').open)load();});$('importHistoryRefresh').onclick=()=>{offset=0;load();};$('importHistoryPrevious').onclick=()=>{offset=Math.max(0,offset-20);load();};$('importHistoryNext').onclick=()=>{if(next!==null){offset=next;load();}};
+ window.addEventListener('friss-import-completed',event=>{const key=event.detail.kind==='recipe_intake_import'?'recipeLogUndo':'blsNameUndo';recent[key]=event.detail.id;$(key).hidden=false;$(key).onclick=()=>showImportUndo(recent[key]);offset=0;load();});
+ window.addEventListener('friss-data-updated',load);window.addEventListener('friss-page',()=>{close();historyGeneration++;if(currentPage==='meals')load();});
+ window.addEventListener('friss-logout',()=>{session++;historyGeneration++;close();busy=false;offset=0;next=null;$('importHistory').open=false;$('importHistoryList').replaceChildren();$('importHistoryStatus').textContent='';for(const key of ['recipeLogUndo','blsNameUndo']){$(key).hidden=true;delete recent[key];}});
+ new MutationObserver(()=>{renderPreview();load();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});translate();
+})();

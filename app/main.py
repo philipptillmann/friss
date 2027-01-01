@@ -91,7 +91,7 @@ async def auth(request: Request, credentials: HTTPAuthorizationCredentials | Non
         return
     raise HTTPException(401, 'Login required')
 
-app = FastAPI(title='Friss', version='1.52.0', lifespan=lifespan)
+app = FastAPI(title='Friss', version='1.53.0', lifespan=lifespan)
 app.add_middleware(ReadCompression)
 
 BLS_UNITS = bls_units.UNITS
@@ -800,6 +800,7 @@ async def edit_recipe(id: UUID, body: RecipeEdit):
                 q=old['quantity']
                 replacement=recipe_entry(details,RecipeIntake(id=old['id'],timestamp=old['timestamp'],finished_at=old.get('finished_at'),amount=q['value'],unit=q['unit']),connection=c)
                 changes={k:replacement.get(k) for k in ('description','source','recipe_snapshot','recipe_version','nutrients','warnings','reason','status','drinking_water_ml','ethanol_g')}
+                if old.get('recipe_import_pending'):changes['recipe_import_pending']=False
                 if all(old.get(k)==v for k,v in changes.items()):continue
                 audit=DATA/'originals'/f"{old['id']}-revision-{old.get('revision',1)}.json"
                 text=json.dumps(old,ensure_ascii=False)
@@ -961,3 +962,9 @@ bls_recipes.install(app,db,auth,Entry,process,recipe_details,lambda:DATA,Recipe)
 
 from . import bls_name_import
 bls_name_import.install(app,db,auth,Entry,process,lambda:DATA)
+
+from . import recipe_intake_import
+recipe_intake_import.install(app,db,auth,Entry,process,recipe_details,recipe_entry,RecipeFields,RecipeIntake,lambda:DATA)
+
+from . import import_undo
+import_undo.install(app,db,auth,recipe_details,lambda:DATA)

@@ -1,3 +1,11 @@
+## 1.53.0 — Complete recipe/intake JSON and import undo
+
+- Add Meals paste/upload and authenticated `POST /bls/recipe-intake-import` for complete recipe metadata/ingredients plus consumed amount/time. Atomically save the editable recipe, ingredient rows, one scaled diary entry, version snapshot and retry receipt. Support portions/fractions/grams/ml, drink additions and finish time; no ingredient double counting.
+- Accept exact bilingual BLS names or real codes. Retain unknown/ambiguous ingredients and pending recipe intake with ! and no guessed nutrients; use ingredient correction followed by explicit historical recipe amendment. Preserve original pending versions and original amount/time.
+- Add immediate Undo import, paginated import history, preview/confirmation and authenticated `/imports` undo APIs for completed entry batches. Remove only batch-owned entries; retain edited/reused recipe definitions and unrelated later records. Remove unchanged unused definitions/ingredients/linked buttons together.
+- Guard stale previews, ownership and active Health claims; warn about exported Health values, keep originals/audits/versions and block replay of undone imports across existing writers. Existing backups carry receipts/audits without new tables.
+- Add templates, EN/DE manuals and API guides, backend/UI/browser regressions and versioned assets.
+
 ## 1.52.0 — Direct diary JSON by exact BLS names
 
 - Add Meals paste/upload import with only timestamp, grams and BLS name per entry; include current-time insert/copy and downloadable JSON template.

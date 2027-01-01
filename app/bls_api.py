@@ -75,6 +75,7 @@ def install(app,db,auth,normalize,Entry,process,commit):
         # Finished retries remain safe even when a referenced food was removed.
         with db() as c:old=c.execute('SELECT payload FROM json_import_batches WHERE id=?',(str(id),)).fetchone()
         saved=json.loads(old['payload']) if old else None
+        if saved and saved.get('status')=='undone':raise HTTPException(409,'This import was undone; it cannot be replayed')
         if not saved or saved['status']!='completed':
             items=prepare(body)
             meal=Meal(schema='friss-meal-v1',title=body.title,original_message=body.original_message,items=items)

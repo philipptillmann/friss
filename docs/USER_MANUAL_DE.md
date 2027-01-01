@@ -1,6 +1,6 @@
 # Friss – Benutzerhandbuch
 
-**Für Version 1.52.0**
+**Für Version 1.53.0**
 [English manual](USER_MANUAL_EN.md) · [Projektübersicht](../README.md)
 
 Friss ist ein selbst gehostetes Ernährungs- und Getränketagebuch. Dein Server speichert Einträge, Originaleingaben, Rezepte und Nährwertdaten. Du bedienst Friss im Browser am Computer oder über eine Verknüpfung auf dem iPhone-Home-Bildschirm. Friss ist eine Web-App, keine native iPhone-App. Zum Schreiben in Apple Health ist ein separater iPhone-Kurzbefehl erforderlich.
@@ -102,6 +102,12 @@ Bei der normalen Erfassung darf die Menge zunächst leer bleiben. Der Eintrag bl
 ### Direktes JSON mit exakten BLS-Namen
 
 Unter **Mahlzeiten → BLS-Namen direkt als JSON importieren** `{"entries":[{"timestamp":"2027-01-01T12:30:00+01:00","grams":150,"bls_name":"EXAKTER BLS-NAME"}]}` einfügen/hochladen. Eindeutige exakte deutsche/englische Namen werden direkt gespeichert. Unbekannte/mehrdeutige Namen bleiben mit Zeit und Menge sowie **!** neben dem BLS-Tag erhalten; Eintrag zur Korrektur öffnen. Keine geratenen Nährwerte und kein automatisches Schreiben nach Health. Jede Zeile hat ihre eigene Zeit, auch über mehrere Tage. [Vollständige Vorlage, Zuordnung und API](BLS_NAME_IMPORT.md).
+
+### Rezept und Verzehr gemeinsam importieren
+
+**Mahlzeiten → Rezept und Verzehr als JSON importieren** übernimmt Rezeptmetadaten, BLS-Zutatenmengen für das gesamte Rezept und eine getrennte `intake`-Angabe mit Menge/Einheit/Zeit. Rezept und ein anteilig berechneter Rezeptverzehr werden gemeinsam gespeichert. Unklare Zuordnungen bleiben mit **!** erhalten; Zutaten korrigieren und **Speichern und bisherige Einträge korrigieren** verwenden. [Vollständige JSON-Vorlage und API](RECIPE_INTAKE_IMPORT.md).
+
+**Import rückgängig machen** im Ergebnis oder **Importverlauf und Rückgängig** unter Mahlzeiten zeigt vor dem Entfernen eine Vorschau. Bearbeitete/weiterverwendete Rezepte und andere spätere Daten bleiben bestehen; Health-Werte gegebenenfalls separat auf dem iPhone korrigieren. Rückgängig gemachte Importe werden durch Wiederholung nicht neu angelegt. [Verhalten und API](IMPORT_UNDO.md).
 
 ## 4. Eintragsdetails, Korrekturen und Kopieren
 

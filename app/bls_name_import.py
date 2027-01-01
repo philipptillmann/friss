@@ -16,6 +16,15 @@ def name_key(value):
     return unicodedata.normalize('NFC', value).strip().casefold()
 
 
+def name_index(connection):
+    names = {}
+    for row in connection.execute("SELECT code,json_extract(payload,'$.name_de') AS de,json_extract(payload,'$.name_en') AS en FROM foods"):
+        for name in (row['de'], row['en']):
+            if isinstance(name, str) and name.strip():
+                names.setdefault(name_key(name), set()).add(row['code'])
+    return names
+
+
 class NamedEntry(BaseModel):
     model_config = ConfigDict(extra='forbid')
     timestamp: datetime
@@ -62,13 +71,11 @@ def install(app, db, auth, Entry, process, data_dir):
             old = c.execute('SELECT fingerprint,payload FROM json_import_batches WHERE id=?', (str(batch_id),)).fetchone()
             if old:
                 if old['fingerprint'] != fingerprint:raise HTTPException(409, 'Import ID already used')
-                return json.loads(old['payload'])
+                saved=json.loads(old['payload'])
+                if saved.get('status')=='undone':raise HTTPException(409, 'This import was undone; it cannot be replayed')
+                return saved
             # Select names only: build a deduplicated bilingual map once per batch.
-            names = {}
-            for row in c.execute("SELECT code,json_extract(payload,'$.name_de') AS de,json_extract(payload,'$.name_en') AS en FROM foods"):
-                for name in (row['de'], row['en']):
-                    if isinstance(name, str) and name.strip():
-                        names.setdefault(name_key(name), set()).add(row['code'])
+            names = name_index(c)
             prepared = []
             for index, item in enumerate(body.entries):
                 codes = names.get(name_key(item.bls_name), set())

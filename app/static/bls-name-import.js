@@ -22,6 +22,7 @@ Object.assign(words.de,{blsNameImportTitle:'BLS-Namen direkt als JSON importiere
   const mine=session;let saved=false;fileSequence++;busy=true;lock();
   try{
    const result=await api('/bls/name-import',{method:'POST',body:pending});if(mine!==session||$('dashboard').hidden)return;
+   window.dispatchEvent?.(new CustomEvent('friss-import-completed',{detail:{id:result.id,kind:"bls_name_import"}}));
    saved=true;pending=null;$('blsNameRaw').value='';$('blsNameFile').value='';$('blsNameResults').replaceChildren();
    for(const entry of result.entries){const row=document.createElement('p');row.className='blsNameImportResult';const link=document.createElement('a');link.href='#entry/'+entry.id;link.textContent=entry.bls_name+' · '+formatNumber(entry.grams)+' g · '+new Date(entry.timestamp).toLocaleString(lang);row.append(link);if(entry.match_status!=='matched'){const warning=document.createElement('span');warning.className='offNutritionWarning';warning.textContent='!';warning.title=t(entry.match_status==='ambiguous'?'blsNameAmbiguous':'blsNameMissing');row.append(warning);}$('blsNameResults').append(row);}
    $('blsNameStatus').textContent=t('blsNameSaved').replace('{count}',result.count).replace('{unmatched}',result.unmatched).replace('{review}',result.needs_review);

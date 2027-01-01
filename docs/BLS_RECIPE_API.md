@@ -1,5 +1,7 @@
 # AI Shortcut → BLS → saved recipe · v1.51.0
 
+**Complete recipe + intake / Vollständiges Rezept mit Verzehr (v1.53.0):** [Combined JSON guide](RECIPE_INTAKE_IMPORT.md). **Undo / Rückgängig:** [Import history and removal](IMPORT_UNDO.md).
+
 ## English: the two endpoints
 
 Use your existing Friss address as `BASE_URL`, including its port. Connect your iPhone to your home network/VPN. The API key is in **Settings → API for Shortcuts → Show API key**. Every request needs:

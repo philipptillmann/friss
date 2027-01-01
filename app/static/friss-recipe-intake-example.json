@@ -1,0 +1,17 @@
+{
+  "recipe": {
+    "name": "My recipe",
+    "servings": 4,
+    "finished_weight_g": 800,
+    "notes": "",
+    "ingredients": [
+      {"bls_name": "EXACT BLS NAME 1", "grams": 600},
+      {"bls_name": "EXACT BLS NAME 2", "grams": 200}
+    ]
+  },
+  "intake": {
+    "timestamp": "2027-01-01T12:30:00+01:00",
+    "amount": 1,
+    "unit": "portion"
+  }
+}

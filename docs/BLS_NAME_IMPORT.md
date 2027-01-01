@@ -1,5 +1,7 @@
 # Direct BLS-name JSON import · v1.52.0
 
+**Complete recipe + intake / Vollständiges Rezept mit Verzehr (v1.53.0):** [Combined JSON guide](RECIPE_INTAKE_IMPORT.md). **Undo / Rückgängig:** [Import history and removal](IMPORT_UNDO.md).
+
 ## English
 
 Under **Meals**, open **Import exact BLS names from JSON**. Paste JSON or upload a `.json` file, then press **Import directly**. **Insert template**, **Copy template** and a downloadable example are available in the same section. Insert/copy uses the current time; replace the placeholder names with actual names from your installed BLS data and adjust times/amounts.
